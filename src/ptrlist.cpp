@@ -477,7 +477,7 @@ FIXEDLIST<PTR, SIZE>::operator=(const FIXEDLIST<PTR, SIZE> &ref)
     }
     for (int i = myEntries; i < ref.myEntries; i++)
 	set(i, PTR{});
-    myEntries = ref.myEntries();
+    myEntries = ref.myEntries;
     for (int i = 0; i < myEntries; i++)
 	myList[i] = ref.myList[i];
 

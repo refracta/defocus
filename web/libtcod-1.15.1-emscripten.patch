@@ -1,0 +1,71 @@
+diff --git a/src/libtcod/sys_sdl2_c.cpp b/src/libtcod/sys_sdl2_c.cpp
+index ddfb777..5cf5814 100644
+--- a/src/libtcod/sys_sdl2_c.cpp
++++ b/src/libtcod/sys_sdl2_c.cpp
+@@ -264,7 +264,7 @@ static SDL_Surface *create_surface(int width, int height, bool with_alpha) {
+ }
+ 
+ static void create_window(int w, int h, bool fullscreen) {
+-	uint32_t winflags = SDL_WINDOW_SHOWN | SDL_WINDOW_OPENGL;
++	uint32_t winflags = SDL_WINDOW_SHOWN;
+ #if defined(TCOD_ANDROID)
+ 	/* Android should always be fullscreen. */
+ 	TCOD_ctx.fullscreen = fullscreen = true;
+@@ -319,7 +319,11 @@ static void create_window(int w, int h, bool fullscreen) {
+ 		if ( window == NULL ) TCOD_fatal("Cannot create SDL window: %s", SDL_GetError());
+ 	}
+ 	if (TCOD_ctx.renderer == TCOD_RENDERER_SDL ) {
++#ifdef __EMSCRIPTEN__
++		renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);
++#else
+ 		renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
++#endif
+ 		if ( renderer == NULL ) TCOD_fatal("Cannot create SDL renderer: %s", SDL_GetError());
+ 		SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
+ 	}
+diff --git a/src/libtcod/tileset/truetype.cpp b/src/libtcod/tileset/truetype.cpp
+index 58413da..5e4af89 100644
+--- a/src/libtcod/tileset/truetype.cpp
++++ b/src/libtcod/tileset/truetype.cpp
+@@ -36,6 +36,7 @@
+ #include <iterator>
+ #include <stdexcept>
+ #include <utility>
++#include <vector>
+ 
+ #include "truetype.h"
+ #include "../engine/error.h"
+@@ -49,13 +50,13 @@ namespace tileset {
+  *  Return an entire file as a single data buffer.
+  */
+ static auto load_data_file(const std::string& path)
+--> std::basic_string<unsigned char>
++    -> std::vector<unsigned char>
+ {
+   std::ifstream file(path, std::ios::in | std::ios::binary);
+   if (!file.is_open()) {
+     throw std::runtime_error(std::string("File not found: ") + path);
+   }
+-  return std::basic_string<unsigned char>(
++  return std::vector<unsigned char>(
+       std::istreambuf_iterator<char>(file),
+       std::istreambuf_iterator<char>()
+   );
+@@ -63,7 +64,7 @@ static auto load_data_file(const std::string& path)
+ /**
+  *  Return the stbtt_fontinfo for the given `font_data`.
+  */
+-static auto init_font_info(const std::basic_string<unsigned char>& font_data)
++static auto init_font_info(const std::vector<unsigned char>& font_data)
+ -> stbtt_fontinfo
+ {
+   stbtt_fontinfo font_info;
+@@ -201,7 +202,7 @@ class TTFontLoader {
+   /**
+    *  A data buffer referenced by `font_info_`.
+    */
+-  std::basic_string<unsigned char> font_data_;
++  std::vector<unsigned char> font_data_;
+   /**
+    *  stb_truetype font info struct.
+    */

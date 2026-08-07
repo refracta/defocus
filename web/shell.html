@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <title>Defocus · WebAssembly</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23090b12'/%3E%3Ccircle cx='24' cy='32' r='12' fill='none' stroke='%2379d7ff' stroke-width='5'/%3E%3Ccircle cx='40' cy='32' r='12' fill='none' stroke='%23f294c8' stroke-width='5'/%3E%3C/svg%3E">
+  <script>
+    window.coi = {
+      coepCredentialless: function () { return false; }
+    };
+  </script>
+  <script src="./coi-serviceworker.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+      background: #090b12;
+      color: #dce4ef;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(circle at 50% 8%, #202a42 0, #0d111c 34rem, #070910 100%);
+    }
+    main {
+      width: min(100%, 1240px);
+      margin: 0 auto;
+      padding: 24px 20px 18px;
+      text-align: center;
+    }
+    h1 {
+      margin: 0 0 5px;
+      color: #a8dcff;
+      font-size: clamp(1.45rem, 3vw, 2rem);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .subtitle {
+      margin: 0 0 18px;
+      color: #97a4b8;
+      font-size: .82rem;
+    }
+    .screen {
+      position: relative;
+      width: min(100%, 1200px);
+      aspect-ratio: 30 / 17;
+      margin: 0 auto;
+      overflow: hidden;
+      background: #000;
+      border: 1px solid #364158;
+      border-radius: 5px;
+      box-shadow: 0 18px 70px #000b, 0 0 0 1px #000 inset;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    #loading {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      gap: 13px;
+      padding: 24px;
+      background: #05070bf2;
+      color: #d2dbe8;
+      transition: opacity .25s ease;
+    }
+    #loading.done {
+      pointer-events: none;
+      opacity: 0;
+    }
+    .spinner {
+      width: 34px;
+      height: 34px;
+      margin: auto;
+      border: 3px solid #39465d;
+      border-top-color: #79d7ff;
+      border-right-color: #f294c8;
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #status { min-height: 1.4em; font-size: .86rem; }
+    .help {
+      margin: 14px 0 0;
+      color: #9aa6b8;
+      font-size: .8rem;
+      line-height: 1.6;
+    }
+    kbd {
+      padding: 1px 5px;
+      border: 1px solid #46536a;
+      border-bottom-width: 2px;
+      border-radius: 3px;
+      background: #161c29;
+      color: #e3eaf4;
+      font: inherit;
+    }
+    footer {
+      padding: 0 20px 28px;
+      color: #7f8ba0;
+      font-size: .78rem;
+      line-height: 1.7;
+      text-align: center;
+    }
+    a { color: #9fdcff; }
+    a:hover { color: #ffd0e9; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Defocus</h1>
+    <p class="subtitle">Seven Day Roguelike · multithreaded WebAssembly port</p>
+    <div class="screen">
+      <canvas id="canvas" width="1200" height="680" tabindex="0" aria-label="Defocus game"></canvas>
+      <div id="loading" role="status" aria-live="polite">
+        <div class="spinner" aria-hidden="true"></div>
+        <div id="status">Preparing multithreaded WebAssembly…</div>
+      </div>
+    </div>
+    <p class="help">
+      Click the game, then move with <kbd>Arrow keys</kbd>, the numpad, or vi keys.
+      Press <kbd>F1</kbd> for help and <kbd>Shift</kbd>+<kbd>S</kbd> to defocus.
+    </p>
+  </main>
+  <footer>
+    Defocus was created by Jeff Lait for the Seven Day Roguelike Challenge.<br>
+    <a href="http://www.zincland.com/7drl/defocus/" rel="external">Original Defocus page</a>
+    · <a href="https://github.com/refracta/defocus">Source code on GitHub</a>
+    · <a href="./DEFOCUS-LICENSE.txt">Licenses</a>
+  </footer>
+
+  <!-- Keep Emscripten's generated tag inert until COOP/COEP is active. -->
+  <template id="emscripten-script-template">{{{ SCRIPT }}}</template>
+
+  <script>
+    (function () {
+      var canvas = document.getElementById("canvas");
+      var loading = document.getElementById("loading");
+      var status = document.getElementById("status");
+
+      function setStatus(message) {
+        status.textContent = message || "Loading…";
+      }
+
+      // Stable extension point used by the localized build's canvas overlay.
+      window.__defocusDrawUnicode = window.__defocusDrawUnicode || function () {};
+
+      window.Module = {
+        canvas: canvas,
+        print: function (message) { console.log(message); },
+        printErr: function (message) {
+          var text = String(message);
+          if (/^(DEBUG|INFO):/.test(text) || /^program exited .*keepRuntimeAlive/.test(text)) {
+            console.info(text);
+          }
+          else console.error(text);
+        },
+        setStatus: setStatus,
+        monitorRunDependencies: function (remaining) {
+          if (remaining) setStatus("Loading game data… (" + remaining + ")");
+        },
+        onRuntimeInitialized: function () {
+          window.__defocusRuntimeReady = true;
+          setStatus("Generating the labyrinth…");
+          window.setTimeout(function () {
+            loading.classList.add("done");
+            canvas.focus();
+          }, 500);
+        },
+        onAbort: function (reason) {
+          setStatus("Could not start Defocus: " + (reason || "unknown error"));
+        }
+      };
+
+      window.addEventListener("error", function (event) {
+        if (!window.__defocusRuntimeReady) {
+          setStatus("Could not start Defocus: " + (event.message || "unknown error"));
+        }
+      });
+      canvas.addEventListener("pointerdown", function () { canvas.focus(); });
+
+      if (!window.crossOriginIsolated) {
+        setStatus("Enabling multithreaded WebAssembly…");
+        window.setTimeout(function () {
+          if (!window.crossOriginIsolated) {
+            setStatus("This browser could not enable the security isolation required for threads. Try a current Chrome, Edge, or Firefox window outside private browsing.");
+          }
+        }, 10000);
+        return;
+      }
+
+      var script = document.createElement("script");
+      script.src = "./index.js";
+      script.async = true;
+      script.onerror = function () { setStatus("Could not download the game runtime."); };
+      document.body.appendChild(script);
+    })();
+  </script>
+</body>
+</html>

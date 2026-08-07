@@ -40,6 +40,24 @@
 #include <fstream>
 using namespace std;
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+
+static void
+syncBrowserSave()
+{
+    // Save work is performed by Defocus' engine pthread.  Proxy the IDBFS
+    // flush to the browser main runtime where the filesystem is mounted.
+    MAIN_THREAD_EM_ASM({
+	if (typeof FS !== "undefined" && FS.syncfs) {
+	    FS.syncfs(false, function(error) {
+		if (error) console.warn("Could not persist the Defocus save", error);
+	    });
+	}
+    });
+}
+#endif
+
 // #define DO_TIMING
 
 #define APOCALYPSE_TIME 10000
@@ -6392,7 +6410,11 @@ MULTIVERSE::load()
     // return false;
 
     BUF		path;
+#ifdef __EMSCRIPTEN__
+    path.sprintf("/save/%s.sav", glbWorldName);
+#else
     path.sprintf("../save/%s.sav", glbWorldName);
+#endif
 
     // Did I mention my hatred of streams?
     {
@@ -6417,6 +6439,9 @@ MULTIVERSE::load()
 
     // Scope out the stream so we can have it unlocked to delete.
     MYunlink(path.buffer());
+#ifdef __EMSCRIPTEN__
+    syncBrowserSave();
+#endif
 
     return ok;
 }
@@ -6427,7 +6452,11 @@ MULTIVERSE::save() const
     // Did I mention my hatred of streams?
     // Decades later it still burns bright.
     BUF		path;
+#ifdef __EMSCRIPTEN__
+    path.sprintf("/save/%s.sav", glbWorldName);
+#else
     path.sprintf("../save/%s.sav", glbWorldName);
+#endif
 #ifdef WIN32
     ofstream	os(path.buffer(), ios::out | ios::binary);
 #else
@@ -6439,6 +6468,10 @@ MULTIVERSE::save() const
 
     J_ASSERT(map());
     map()->save(os);
+#ifdef __EMSCRIPTEN__
+    os.close();
+    syncBrowserSave();
+#endif
 }
 
 float

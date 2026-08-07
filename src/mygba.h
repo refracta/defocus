@@ -13,7 +13,10 @@
 #include <stdlib.h>
 #include "assert.h"
 
-#ifndef LINUX
+#if defined(__EMSCRIPTEN__)
+// Emscripten provides its own allocator and pthread-aware new/delete support.
+// The bundled native mimalloc build is not part of the web target.
+#elif !defined(LINUX)
 #ifdef NDEBUG
 #define USE_MIMALLOC
 #endif

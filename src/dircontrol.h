@@ -14,6 +14,10 @@
 
 #ifdef LINUX
 #include <dirent.h>
+#include <limits.h>
+#ifndef NAME_MAX
+#define NAME_MAX 255
+#endif
 #else
 #include <windows.h>
 #endif

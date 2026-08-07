@@ -46,7 +46,14 @@ THREAD::numProcessors()
     if (nproc < 0)
     {
 #ifdef STD_THREAD
+#ifdef __EMSCRIPTEN__
+	// Keep the browser worker count bounded.  Defocus still runs its engine
+	// and simulation pool on real pthreads, while avoiding one worker per
+	// reported host core on machines with very high logical-core counts.
+	nproc = 4;
+#else
 	nproc = std::thread::hardware_concurrency();
+#endif
 #else
 #ifdef LINUX
 	nproc = get_nprocs_conf();
