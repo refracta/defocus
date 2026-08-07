@@ -63,6 +63,11 @@ int		 glbLevelStartMS = -1;
 #include "builder.h"
 #include "dircontrol.h"
 #include "thesaurus.h"
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#include <emscripten/threading.h>
+#endif
 #include "level.h"
 
 //#include <SDL.h>
@@ -3757,6 +3762,23 @@ shutdownEverything(bool save)
     //SDL_Quit();
 }
 
+#ifdef __EMSCRIPTEN__
+static void
+waitForBrowserReload()
+{
+    // PROXY_TO_PTHREAD event callbacks still target this thread.  Keep it
+    // alive after a clean save until navigation tears down the page, instead
+    // of returning from main() and leaving callbacks pointed at a dead worker.
+    MAIN_THREAD_EM_ASM({
+	if (globalThis.__defocusMarkGameStopped) {
+	    globalThis.__defocusMarkGameStopped();
+	}
+    });
+    for (;;)
+	emscripten_thread_sleep(1000);
+}
+#endif
+
 void
 queryOfferPrice(COMMAND &cmd)
 {
@@ -4059,7 +4081,13 @@ main(int argc, char **argv)
 
     // Clamp frame rate.
     /// Has to be high to fix keyrepeat problem :<
+#ifdef __EMSCRIPTEN__
+    // Browser rendering and input are synchronized to 60 Hz.  Running the
+    // legacy polling loop at 200 FPS only adds worker/main-thread traffic.
+    TCOD_sys_set_fps(60);
+#else
     TCOD_sys_set_fps(200);
+#endif
 
     glbConfig = new CONFIG();
     glbConfig->load("../defocus.cfg");
@@ -4253,6 +4281,9 @@ main(int argc, char **argv)
     if (done)
     {
 	shutdownEverything(true);
+#ifdef __EMSCRIPTEN__
+	waitForBrowserReload();
+#endif
 	return 0;
     }
 
@@ -4905,6 +4936,10 @@ else
     } while (!done && !TCODConsole::isWindowClosed());
 
     shutdownEverything(true);
+
+#ifdef __EMSCRIPTEN__
+    waitForBrowserReload();
+#endif
 
     return 0;
 }

@@ -2387,7 +2387,12 @@ MOB::applyEffect(MOB *src, EFFECT_NAMES effect, ATTACKSTYLE_NAMES attackstyle)
 	    }
 	    else
 	    {
-		formatAndReport("%S <be> %V.", GAMEDEF::elementdef(def->element)->damageverb, this);
+		if (language_is_korean())
+		    formatAndReport("%S이(가) %o 피해를 입는다.",
+			    GAMEDEF::elementdef(def->element)->name);
+		else
+		    formatAndReport("%S <be> %V.",
+			    GAMEDEF::elementdef(def->element)->damageverb, this);
 	    }
 	    if (applyDamage(src, damage, def->element, attackstyle))
 		return true;
@@ -2405,7 +2410,12 @@ MOB::applyEffect(MOB *src, EFFECT_NAMES effect, ATTACKSTYLE_NAMES attackstyle)
 	    }
 	    else
 	    {
-		formatAndReport("%S <be> %V.", GAMEDEF::elementdef(def->element)->damageverb, this);
+		if (language_is_korean())
+		    formatAndReport("%S이(가) %o 피해를 입는다.",
+			    GAMEDEF::elementdef(def->element)->name);
+		else
+		    formatAndReport("%S <be> %V.",
+			    GAMEDEF::elementdef(def->element)->damageverb, this);
 	    }
 	    if (applyDamage(src, damage, def->element, attackstyle))
 		return true;

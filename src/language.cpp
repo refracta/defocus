@@ -78,6 +78,13 @@ language_init()
 #ifdef __EMSCRIPTEN__
     int selected = MAIN_THREAD_EM_ASM_INT({
 	try {
+	    var requested = new URLSearchParams(location.search).get("lang");
+	    if (requested === "ko") return 1;
+	    if (requested === "en") return 0;
+	} catch (error) {
+	    console.warn("Could not read the Defocus language URL", error);
+	}
+	try {
 	    var saved = localStorage.getItem("defocus-language");
 	    if (saved === "ko") return 1;
 	    if (saved === "en") return 0;
@@ -172,6 +179,101 @@ language_utf8next(const char *&text)
 	text += 1;
     }
     return c;
+}
+
+static void
+language_appendcodepoint(BUF &result, unsigned int c)
+{
+    if (c <= 0x7f)
+    {
+	result.append((char)c);
+    }
+    else if (c <= 0x7ff)
+    {
+	result.append((char)(0xc0 | (c >> 6)));
+	result.append((char)(0x80 | (c & 0x3f)));
+    }
+    else if (c <= 0xffff)
+    {
+	result.append((char)(0xe0 | (c >> 12)));
+	result.append((char)(0x80 | ((c >> 6) & 0x3f)));
+	result.append((char)(0x80 | (c & 0x3f)));
+    }
+    else
+    {
+	result.append((char)(0xf0 | (c >> 18)));
+	result.append((char)(0x80 | ((c >> 12) & 0x3f)));
+	result.append((char)(0x80 | ((c >> 6) & 0x3f)));
+	result.append((char)(0x80 | (c & 0x3f)));
+    }
+}
+
+BUF
+language_verb(const char *english)
+{
+    BUF result;
+    const char *translated = language_text(english);
+    if (!translated || !language_is_korean())
+    {
+	result.strcpy(translated);
+	return result;
+    }
+
+    string value(translated);
+    // Stative 있다/없다 forms are already natural plain declaratives.
+    if ((value.size() >= strlen("있다") &&
+	 value.compare(value.size() - strlen("있다"), strlen("있다"), "있다") == 0) ||
+	(value.size() >= strlen("없다") &&
+	 value.compare(value.size() - strlen("없다"), strlen("없다"), "없다") == 0))
+    {
+	result.strcpy(translated);
+	return result;
+    }
+
+    const char *cursor = translated;
+    const char *last = cursor;
+    const char *previous = cursor;
+    unsigned int lastCodepoint = 0;
+    unsigned int previousCodepoint = 0;
+    while (*cursor)
+    {
+	previous = last;
+	previousCodepoint = lastCodepoint;
+	last = cursor;
+	lastCodepoint = language_utf8next(cursor);
+    }
+
+    if (lastCodepoint != 0xb2e4 || previousCodepoint < 0xac00 ||
+	previousCodepoint > 0xd7a3)
+    {
+	result.strcpy(translated);
+	return result;
+    }
+
+    unsigned int jong = (previousCodepoint - 0xac00) % 28;
+    const char *copy = translated;
+    while (copy < previous)
+	result.append(*copy++);
+
+    if (jong == 0)
+    {
+	// Add a final 니은: 가다 -> 간다.
+	language_appendcodepoint(result, previousCodepoint + 4);
+	result.strcat("다");
+    }
+    else if (jong == 8)
+    {
+	// Replace a final 리을 with 니은: 들다 -> 든다.
+	language_appendcodepoint(result, previousCodepoint - 4);
+	result.strcat("다");
+    }
+    else
+    {
+	// Keep the consonant-final stem: 먹다 -> 먹는다.
+	language_appendcodepoint(result, previousCodepoint);
+	result.strcat("는다");
+    }
+    return result;
 }
 
 static bool

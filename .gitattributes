@@ -1,1 +1,5 @@
 *.patch -whitespace
+# These localization files preserve significant spaces from exact source
+# strings and fixed-column help text.
+language_ko.tsv whitespace=-blank-at-eol
+text_ko.txt whitespace=-blank-at-eol

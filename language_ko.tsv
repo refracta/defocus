@@ -338,7 +338,7 @@ arrow	화살
 rock	돌멩이
 bow	활
 %S <shoot> %O.	%S이(가) %O을(를) <shoot>.
-sling	투석
+sling	투석하다
 %S <sling> %O.	%S이(가) %O을(를) <sling>.
 robes	로브
 leather jacket	가죽 재킷
@@ -407,7 +407,7 @@ vulnerable to	취약
 sick	병듦
 %S <fall> sick.	%S이(가) 병에 <fall>.
 %S <get> well.	%S이(가) 건강을 <get>.
-slow	둔화
+slow	느려지다
 %r muscles slow.	%r 근육이 느려집니다.
 %S <regain> normal movement.	%S이(가) 정상 움직임을 <regain>.
 invulnerable	무적
@@ -1134,7 +1134,7 @@ They can leap long distances.  	먼 거리를 도약할 수 있습니다.
 Their corrosive blood will damage weapons that strike them.  	부식성 피가 자신을 때린 무기를 손상시킵니다.  
 They move through walls.  	벽을 통과해 움직입니다.  
 They are known to be short-sighted.  	시야가 좁은 것으로 알려져 있습니다.  
-%S <be> %o.	%S이(가) %o <be>.
+%S <be> %o.	%S은(는) %o 상태가 <be>.
 %%S %s %%o.	%%S이(가) %%o %s.
 %S <be> swallowed.	%S이(가) 삼켜진 상태가 <be>.
 %s wielding 	%s 손에 든 것: 
@@ -1164,7 +1164,7 @@ Dodge Bonus: %d	회피 보너스: %d
  %s wearing 	 %s 착용한 것: 
 \nLevel: %d   Exp: %d / %d\n	\n레벨: %d   경험치: %d / %d\n
 %s %s %d extra lives.\n	%s은(는) 추가 목숨을 %d개 %s.\n
-%S <be> now %o.	%S이(가) 이제 %o <be>.
+%S <be> now %o.	%S은(는) 이제 %o 상태가 <be>.
 %S <snore>.	%S이(가) <snore>.
 %S <be> unaffected.	%S은(는) 영향을 받지 않는 상태가 <be>.
 %S <resist>.	%S이(가) <resist>.

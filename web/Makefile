@@ -29,7 +29,7 @@ APP_CPP_FILES := \
 	action.cpp ai.cpp buf.cpp builder.cpp chooser.cpp config.cpp \
 	dircontrol.cpp display.cpp disunion.cpp dpdf.cpp engine.cpp firefly.cpp \
 	gamedef.cpp gfxengine.cpp glbdef.cpp grammar.cpp indextree.cpp item.cpp \
-	level.cpp main.cpp map.cpp mob.cpp msg.cpp panel.cpp rand.cpp scrpos.cpp \
+	language.cpp level.cpp main.cpp map.cpp mob.cpp msg.cpp panel.cpp rand.cpp scrpos.cpp \
 	speed.cpp text.cpp thesaurus.cpp thread.cpp thread_std.cpp
 
 APP_OBJECTS := $(patsubst %.cpp,$(BUILD_DIR)/app/%.o,$(APP_CPP_FILES))
@@ -45,19 +45,37 @@ DEPS := $(OBJECTS:.o=.d)
 ASSETS := \
 	$(ROOT)/defocus.cfg \
 	$(ROOT)/linux/chimera.png \
+	$(ROOT)/language_ko.tsv \
 	$(ROOT)/names.txt \
 	$(ROOT)/text.txt \
+	$(ROOT)/text_ko.txt \
+	fonts/NanumSquareR.ttf \
+	fonts/OFL.txt \
 	$(wildcard $(ROOT)/rooms/*.map)
+
+DIST_OUTPUTS := \
+	$(DIST_DIR)/index.html \
+	$(DIST_DIR)/index.js \
+	$(DIST_DIR)/index.wasm \
+	$(DIST_DIR)/index.data \
+	$(DIST_DIR)/coi-serviceworker.js \
+	$(DIST_DIR)/COI-SERVICEWORKER-LICENSE.txt \
+	$(DIST_DIR)/DEFOCUS-LICENSE.txt \
+	$(DIST_DIR)/LIBTCOD-LICENSE.txt \
+	$(DIST_DIR)/licenses.html \
+	$(DIST_DIR)/fonts/NanumSquareR.ttf \
+	$(DIST_DIR)/fonts/OFL.txt \
+	$(DIST_DIR)/.nojekyll
 
 .PHONY: all clean serve verify-libtoolchain
 
-all: $(DIST_DIR)/index.html
+all: $(DIST_OUTPUTS)
 
-$(DIST_DIR)/index.html: $(OBJECTS) $(ASSETS) shell.html pre.js \
+$(DIST_OUTPUTS) &: $(OBJECTS) $(ASSETS) Makefile shell.html licenses.html pre.js \
 		coi-serviceworker.js COI-SERVICEWORKER-LICENSE.txt \
 		$(ROOT)/src/LICENSE.TXT
 	@mkdir -p $(DIST_DIR)
-	$(EMXX) $(OBJECTS) -o $@ \
+	$(EMXX) $(OBJECTS) -o $(DIST_DIR)/index.html \
 		-O2 -pthread $(PORT_FLAGS) \
 		-sPTHREAD_POOL_SIZE=8 \
 		-sPROXY_TO_PTHREAD \
@@ -74,11 +92,16 @@ $(DIST_DIR)/index.html: $(OBJECTS) $(ASSETS) shell.html pre.js \
 		--preload-file $(ROOT)/defocus.cfg@/defocus.cfg \
 		--preload-file $(ROOT)/linux/chimera.png@/chimera.png \
 		--preload-file $(ROOT)/rooms@/rooms \
+		--preload-file $(ROOT)/language_ko.tsv@/language_ko.tsv \
 		--preload-file $(ROOT)/names.txt@/names.txt \
-		--preload-file $(ROOT)/text.txt@/text.txt
+		--preload-file $(ROOT)/text.txt@/text.txt \
+		--preload-file $(ROOT)/text_ko.txt@/text_ko.txt
 	cp coi-serviceworker.js COI-SERVICEWORKER-LICENSE.txt $(DIST_DIR)/
 	cp $(ROOT)/src/LICENSE.TXT $(DIST_DIR)/DEFOCUS-LICENSE.txt
 	cp $(LIBTCOD_DIR)/LICENSE.txt $(DIST_DIR)/LIBTCOD-LICENSE.txt
+	cp licenses.html $(DIST_DIR)/
+	mkdir -p $(DIST_DIR)/fonts
+	cp fonts/NanumSquareR.ttf fonts/OFL.txt $(DIST_DIR)/fonts/
 	touch $(DIST_DIR)/.nojekyll
 
 $(LIBTCOD_ARCHIVE):

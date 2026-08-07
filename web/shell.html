@@ -13,6 +13,13 @@
   </script>
   <script src="./coi-serviceworker.js"></script>
   <style>
+    @font-face {
+      font-family: "Defocus Korean";
+      src: url("./fonts/NanumSquareR.ttf") format("truetype");
+      font-display: block;
+      font-style: normal;
+      font-weight: 400;
+    }
     :root {
       color-scheme: dark;
       font-family: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
@@ -40,9 +47,33 @@
       text-transform: uppercase;
     }
     .subtitle {
-      margin: 0 0 18px;
+      margin: 0 0 10px;
       color: #97a4b8;
       font-size: .82rem;
+    }
+    .language-switch {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin: 0 0 14px;
+    }
+    .language-switch button {
+      min-width: 78px;
+      padding: 5px 10px;
+      border: 1px solid #46536a;
+      border-radius: 4px;
+      background: #121824;
+      color: #aeb9ca;
+      font: inherit;
+      font-size: .76rem;
+      cursor: pointer;
+    }
+    .language-switch button:hover { border-color: #79d7ff; color: #eef7ff; }
+    .language-switch button[aria-pressed="true"] {
+      border-color: #79d7ff;
+      background: #1a2d3d;
+      color: #dff5ff;
+      box-shadow: 0 0 0 1px #79d7ff33 inset;
     }
     .screen {
       position: relative;
@@ -55,6 +86,10 @@
       border-radius: 5px;
       box-shadow: 0 18px 70px #000b, 0 0 0 1px #000 inset;
     }
+    .screen:focus-within {
+      border-color: #79d7ff;
+      box-shadow: 0 18px 70px #000b, 0 0 0 2px #79d7ff66;
+    }
     canvas {
       display: block;
       width: 100%;
@@ -62,6 +97,12 @@
       outline: none;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
+    }
+    #unicode-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      image-rendering: auto;
     }
     #loading {
       position: absolute;
@@ -78,6 +119,18 @@
       pointer-events: none;
       opacity: 0;
     }
+    #loading.stopped .spinner { display: none; }
+    #reload-game {
+      width: fit-content;
+      margin: 2px auto 0;
+      padding: 7px 13px;
+      border: 1px solid #79d7ff;
+      border-radius: 4px;
+      background: #152637;
+      color: #e5f7ff;
+      font: inherit;
+      cursor: pointer;
+    }
     .spinner {
       width: 34px;
       height: 34px;
@@ -89,6 +142,10 @@
       animation: spin .8s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      .spinner { animation: none; }
+      #loading { transition: none; }
+    }
     #status { min-height: 1.4em; font-size: .86rem; }
     .help {
       margin: 14px 0 0;
@@ -119,24 +176,31 @@
 <body>
   <main>
     <h1>Defocus</h1>
-    <p class="subtitle">Seven Day Roguelike · multithreaded WebAssembly port</p>
+    <p class="subtitle" id="page-subtitle">Seven Day Roguelike · unofficial multithreaded WebAssembly port</p>
+    <div class="language-switch" role="group" aria-label="Language">
+      <button type="button" data-language="en" lang="en">English</button>
+      <button type="button" data-language="ko" lang="ko">한국어</button>
+    </div>
     <div class="screen">
       <canvas id="canvas" width="1200" height="680" tabindex="0" aria-label="Defocus game"></canvas>
+      <canvas id="unicode-canvas" width="1200" height="680" aria-hidden="true"></canvas>
       <div id="loading" role="status" aria-live="polite">
         <div class="spinner" aria-hidden="true"></div>
         <div id="status">Preparing multithreaded WebAssembly…</div>
+        <button id="reload-game" type="button" hidden>Reload</button>
       </div>
     </div>
-    <p class="help">
+    <p class="help" id="page-help">
       Click the game, then move with <kbd>Arrow keys</kbd>, the numpad, or vi keys.
       Press <kbd>F1</kbd> for help and <kbd>Shift</kbd>+<kbd>S</kbd> to defocus.
     </p>
   </main>
   <footer>
-    Defocus was created by Jeff Lait for the Seven Day Roguelike Challenge.<br>
-    <a href="http://www.zincland.com/7drl/defocus/" rel="external">Original Defocus page</a>
-    · <a href="https://github.com/refracta/defocus">Source code on GitHub</a>
-    · <a href="./DEFOCUS-LICENSE.txt">Licenses</a>
+    <span id="credit">Defocus was created by Jeff Lait for the Seven Day Roguelike Challenge.</span><br>
+    <a id="original-link" href="http://www.zincland.com/7drl/defocus/" target="_blank" rel="noreferrer external">http://www.zincland.com/7drl/defocus/</a>
+    · <a id="itch-link" href="https://jmlait.itch.io/defocus" target="_blank" rel="noreferrer external">itch.io release</a>
+    · <a id="repository-link" href="https://github.com/refracta/defocus" target="_blank" rel="noreferrer">GitHub source</a>
+    · <a id="license-link" href="./licenses.html">Licenses</a>
   </footer>
 
   <!-- Keep Emscripten's generated tag inert until COOP/COEP is active. -->
@@ -145,15 +209,193 @@
   <script>
     (function () {
       var canvas = document.getElementById("canvas");
+      var unicodeCanvas = document.getElementById("unicode-canvas");
+      var unicodeContext = unicodeCanvas.getContext("2d");
       var loading = document.getElementById("loading");
       var status = document.getElementById("status");
+      var reloadButton = document.getElementById("reload-game");
+      var currentLanguage = "en";
+      var statusKey = "preparing";
+      var statusArgument = "";
 
-      function setStatus(message) {
-        status.textContent = message || "Loading…";
+      var copy = {
+        en: {
+          subtitle: "Seven Day Roguelike · unofficial multithreaded WebAssembly port",
+          help: "Click the game, then move with <kbd>Arrow keys</kbd>, the numpad, or vi keys. Press <kbd>F1</kbd> for help and <kbd>Shift</kbd>+<kbd>S</kbd> to defocus.",
+          credit: "Defocus was created by Jeff Lait for the Seven Day Roguelike Challenge.",
+          itch: "itch.io release",
+          repository: "GitHub source",
+          licenses: "Licenses",
+          canvas: "Defocus game",
+          preparing: "Preparing multithreaded WebAssembly…",
+          font: "Loading the Korean font…",
+          loading: "Loading game data…",
+          labyrinth: "Generating the labyrinth…",
+          isolation: "Enabling multithreaded WebAssembly…",
+          isolationFailed: "This browser could not enable the security isolation required for threads. Try a current Chrome, Edge, or Firefox window outside private browsing.",
+          runtimeFailed: "Could not start Defocus: ",
+          downloadFailed: "Could not download the game runtime.",
+          stopped: "Defocus has stopped. Reload the page to continue.",
+          reload: "Reload",
+          languageRestart: "Changing language reloads the game and discards unsaved progress. Continue?",
+          unknown: "unknown error"
+        },
+        ko: {
+          subtitle: "Seven Day Roguelike · 비공식 멀티스레드 WebAssembly 한국어 포트",
+          help: "게임 화면을 클릭한 뒤 <kbd>방향키</kbd>, 숫자 키패드 또는 vi 키로 이동하세요. <kbd>F1</kbd>은 도움말, <kbd>Shift</kbd>+<kbd>S</kbd>는 디포커스입니다.",
+          credit: "Defocus는 Jeff Lait가 Seven Day Roguelike Challenge를 위해 만든 게임입니다.",
+          itch: "itch.io 배포 페이지",
+          repository: "GitHub 소스 코드",
+          licenses: "라이선스",
+          canvas: "Defocus 게임",
+          preparing: "멀티스레드 WebAssembly를 준비하는 중…",
+          font: "한국어 글꼴을 불러오는 중…",
+          loading: "게임 데이터를 불러오는 중…",
+          labyrinth: "미궁을 생성하는 중…",
+          isolation: "멀티스레드 WebAssembly를 활성화하는 중…",
+          isolationFailed: "스레드에 필요한 보안 격리를 활성화할 수 없습니다. 사생활 보호 모드가 아닌 최신 Chrome, Edge 또는 Firefox 창에서 다시 시도하세요.",
+          runtimeFailed: "Defocus를 시작할 수 없습니다: ",
+          downloadFailed: "게임 런타임을 내려받지 못했습니다.",
+          stopped: "Defocus가 종료되었습니다. 계속하려면 페이지를 다시 불러오세요.",
+          reload: "다시 불러오기",
+          languageRestart: "언어를 바꾸면 게임이 다시 시작되며 저장하지 않은 진행 상황은 사라집니다. 계속하시겠습니까?",
+          unknown: "알 수 없는 오류"
+        }
+      };
+
+      function preferredLanguage() {
+        try {
+          var requested = new URLSearchParams(window.location.search).get("lang");
+          if (requested === "ko" || requested === "en") return requested;
+        } catch (error) {
+          console.warn("Could not read the Defocus language URL", error);
+        }
+        try {
+          var saved = localStorage.getItem("defocus-language");
+          if (saved === "ko" || saved === "en") return saved;
+        } catch (error) {
+          console.warn("Could not read the Defocus language preference", error);
+        }
+        return (navigator.language || "").toLowerCase().indexOf("ko") === 0 ? "ko" : "en";
       }
 
-      // Stable extension point used by the localized build's canvas overlay.
-      window.__defocusDrawUnicode = window.__defocusDrawUnicode || function () {};
+      function renderStatus() {
+        var message = copy[currentLanguage][statusKey] || statusArgument || copy[currentLanguage].preparing;
+        if (statusKey === "loading" && statusArgument) message += " (" + statusArgument + ")";
+        if (statusKey === "runtimeFailed") message += statusArgument || copy[currentLanguage].unknown;
+        status.textContent = message;
+      }
+
+      function setStatus(key, argument) {
+        statusKey = key;
+        statusArgument = argument || "";
+        renderStatus();
+      }
+
+      function applyPageLanguage(language) {
+        currentLanguage = language === "ko" ? "ko" : "en";
+        var strings = copy[currentLanguage];
+        document.documentElement.lang = currentLanguage;
+        document.title = currentLanguage === "ko"
+          ? "Defocus · 한국어 WebAssembly"
+          : "Defocus · WebAssembly";
+        document.getElementById("page-subtitle").textContent = strings.subtitle;
+        document.getElementById("page-help").innerHTML = strings.help;
+        document.getElementById("credit").textContent = strings.credit;
+        document.getElementById("itch-link").textContent = strings.itch;
+        document.getElementById("repository-link").textContent = strings.repository;
+        document.getElementById("license-link").textContent = strings.licenses;
+        reloadButton.textContent = strings.reload;
+        canvas.setAttribute("aria-label", strings.canvas);
+        document.querySelector(".language-switch").setAttribute(
+          "aria-label", currentLanguage === "ko" ? "언어" : "Language");
+        document.querySelectorAll("[data-language]").forEach(function (button) {
+          button.setAttribute("aria-pressed",
+            button.getAttribute("data-language") === currentLanguage ? "true" : "false");
+        });
+        renderStatus();
+      }
+
+      document.querySelectorAll("[data-language]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var selected = button.getAttribute("data-language");
+          if (selected === currentLanguage) return;
+          if (window.__defocusGameReady &&
+              !window.confirm(copy[currentLanguage].languageRestart)) return;
+          var nextURL = new URL(window.location.href);
+          try {
+            localStorage.setItem("defocus-language", selected);
+            nextURL.searchParams.delete("lang");
+          } catch (error) {
+            console.warn("Could not save the Defocus language preference", error);
+            nextURL.searchParams.set("lang", selected);
+          }
+          window.location.assign(nextURL.toString());
+        });
+      });
+
+      window.__defocusSetLanguage = applyPageLanguage;
+      applyPageLanguage(preferredLanguage());
+
+      window.__defocusMarkGameReady = function () {
+        if (window.__defocusGameReady) return;
+        window.__defocusGameReady = true;
+        loading.classList.remove("stopped");
+        reloadButton.hidden = true;
+        loading.classList.add("done");
+        canvas.focus();
+      };
+
+      window.__defocusMarkGameStopped = function () {
+        window.__defocusGameReady = false;
+        loading.classList.remove("done");
+        loading.classList.add("stopped");
+        reloadButton.hidden = false;
+        setStatus("stopped");
+        reloadButton.focus();
+      };
+      reloadButton.addEventListener("click", function () {
+        window.location.reload();
+      });
+
+      var overlayScale = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+      unicodeCanvas.width = Math.round(1200 * overlayScale);
+      unicodeCanvas.height = Math.round(680 * overlayScale);
+
+      window.__defocusDrawUnicode = function (pointer, width, height, cellSize,
+          charOffset, colorOffset) {
+        var cellWidth = unicodeCanvas.width / width;
+        var cellHeight = unicodeCanvas.height / height;
+        unicodeContext.clearRect(0, 0, unicodeCanvas.width, unicodeCanvas.height);
+        unicodeContext.save();
+        unicodeContext.font = "400 " + Math.floor(cellHeight * 0.84) +
+          "px 'Defocus Korean', 'Malgun Gothic', sans-serif";
+        unicodeContext.textAlign = "center";
+        unicodeContext.textBaseline = "middle";
+
+        for (var y = 0; y < height; y++) {
+          for (var x = 0; x < width; x++) {
+            var address = pointer + (x + y * width) * cellSize;
+            var codepoint = HEAPU32[(address + charOffset) >> 2];
+            if (codepoint <= 255) continue;
+            if (codepoint > 0x10ffff ||
+                (codepoint >= 0xd800 && codepoint <= 0xdfff)) {
+              codepoint = 0xfffd;
+            }
+
+            var red = HEAPU8[address + colorOffset];
+            var green = HEAPU8[address + colorOffset + 1];
+            var blue = HEAPU8[address + colorOffset + 2];
+            unicodeContext.fillStyle = "rgb(" + red + "," + green + "," + blue + ")";
+            unicodeContext.fillText(
+              String.fromCodePoint(codepoint),
+              (x + 0.5) * cellWidth,
+              (y + 0.52) * cellHeight,
+              cellWidth * 0.96);
+          }
+        }
+        unicodeContext.restore();
+      };
 
       window.Module = {
         canvas: canvas,
@@ -162,48 +404,77 @@
           var text = String(message);
           if (/^(DEBUG|INFO):/.test(text) || /^program exited .*keepRuntimeAlive/.test(text)) {
             console.info(text);
+          } else {
+            console.error(text);
           }
-          else console.error(text);
         },
-        setStatus: setStatus,
+        setStatus: function (message) {
+          statusKey = "";
+          statusArgument = String(message || "");
+          renderStatus();
+        },
         monitorRunDependencies: function (remaining) {
-          if (remaining) setStatus("Loading game data… (" + remaining + ")");
+          if (remaining) setStatus("loading", remaining);
         },
         onRuntimeInitialized: function () {
           window.__defocusRuntimeReady = true;
-          setStatus("Generating the labyrinth…");
-          window.setTimeout(function () {
-            loading.classList.add("done");
-            canvas.focus();
-          }, 500);
+          setStatus("labyrinth");
         },
         onAbort: function (reason) {
-          setStatus("Could not start Defocus: " + (reason || "unknown error"));
+          window.__defocusGameReady = false;
+          loading.classList.remove("stopped");
+          reloadButton.hidden = true;
+          loading.classList.remove("done");
+          setStatus("runtimeFailed", reason || copy[currentLanguage].unknown);
         }
       };
 
       window.addEventListener("error", function (event) {
-        if (!window.__defocusRuntimeReady) {
-          setStatus("Could not start Defocus: " + (event.message || "unknown error"));
+        if (!window.__defocusGameReady) {
+          loading.classList.remove("done");
+          setStatus("runtimeFailed", event.message || copy[currentLanguage].unknown);
+        }
+      });
+      window.addEventListener("unhandledrejection", function (event) {
+        console.error("Unhandled Defocus promise rejection", event.reason);
+        if (!window.__defocusGameReady) {
+          loading.classList.remove("done");
+          setStatus("runtimeFailed", event.reason || copy[currentLanguage].unknown);
         }
       });
       canvas.addEventListener("pointerdown", function () { canvas.focus(); });
 
       if (!window.crossOriginIsolated) {
-        setStatus("Enabling multithreaded WebAssembly…");
+        setStatus("isolation");
         window.setTimeout(function () {
-          if (!window.crossOriginIsolated) {
-            setStatus("This browser could not enable the security isolation required for threads. Try a current Chrome, Edge, or Firefox window outside private browsing.");
-          }
+          if (!window.crossOriginIsolated) setStatus("isolationFailed");
         }, 10000);
         return;
       }
 
-      var script = document.createElement("script");
-      script.src = "./index.js";
-      script.async = true;
-      script.onerror = function () { setStatus("Could not download the game runtime."); };
-      document.body.appendChild(script);
+      var runtimeStarted = false;
+      function startRuntime() {
+        if (runtimeStarted) return;
+        runtimeStarted = true;
+        var script = document.createElement("script");
+        script.src = "./index.js";
+        script.async = true;
+        script.onerror = function () { setStatus("downloadFailed"); };
+        document.body.appendChild(script);
+      }
+
+      if (currentLanguage === "ko" && document.fonts && document.fonts.load) {
+        setStatus("font");
+        document.fonts.load("400 17px 'Defocus Korean'").then(function (fonts) {
+          if (!fonts.length) console.warn("Nanum Square did not load; using a system fallback");
+          startRuntime();
+        }, function (error) {
+          console.warn("Could not load Nanum Square; using a system fallback", error);
+          startRuntime();
+        });
+      } else {
+        startRuntime();
+      }
     })();
   </script>
 </body>

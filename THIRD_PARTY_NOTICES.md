@@ -14,7 +14,7 @@ with Defocus.  Important web-build dependencies are summarized here.
   cross-origin isolation required by WebAssembly threads.
 - **mimalloc 2.1.2** — MIT license; included in the original archive.  The web
   target uses Emscripten's allocator instead of the bundled native binary.
-- **Nanum Gothic** — Copyright 2010 NAVER Corporation; SIL Open Font License
+- **Nanum Square** — Copyright 2010 NAVER Corporation; SIL Open Font License
   1.1.  The unmodified font used by the Korean browser overlay is distributed
   with its OFL notice.
 

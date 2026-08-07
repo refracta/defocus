@@ -355,9 +355,7 @@ msg_buildVerb(const char *verb, const MOB *m_subject, const ITEM *i_subject, con
 
     if (language_is_korean())
     {
-	BUF translated;
-	translated.strcpy(language_text(verb));
-	return translated;
+	return language_verb(verb);
     }
 
     return gram_conjugate(verb, person, pasttense);

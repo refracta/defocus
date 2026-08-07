@@ -15,11 +15,13 @@
 #undef CLAMP
 #include "gfxengine.h"
 #include "gamedef.h"
+#include "language.h"
 
 #include <stddef.h>
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
+#include <emscripten/threading.h>
 #endif
 
 #if defined(_WIN32)
@@ -40,6 +42,11 @@ struct GFX_UNICODE_CELL
 
 static GFX_UNICODE_CELL glbUnicodeCells[SCR_WIDTH * SCR_HEIGHT];
 
+#ifdef __EMSCRIPTEN__
+static double glbUnicodeLastDrawMS = -1000.0;
+static bool glbBrowserGameReady = false;
+#endif
+
 static void
 gfx_clearunicode(int x, int y)
 {
@@ -52,6 +59,16 @@ static void
 gfx_drawunicode()
 {
 #ifdef __EMSCRIPTEN__
+    // English uses libtcod's bitmap canvas only.  For Korean, cap the
+    // worker-to-main-thread overlay update at the browser's normal frame
+    // rate even though the original input loop flushes much more often.
+    if (!language_is_korean())
+	return;
+    double now = emscripten_get_now();
+    if (now - glbUnicodeLastDrawMS < 16.0)
+	return;
+    glbUnicodeLastDrawMS = now;
+
     for (int y = 0; y < SCR_HEIGHT; y++)
     {
 	for (int x = 0; x < SCR_WIDTH; x++)
@@ -72,6 +89,21 @@ gfx_drawunicode()
 	}
     }, glbUnicodeCells, SCR_WIDTH, SCR_HEIGHT, sizeof(GFX_UNICODE_CELL),
 	offsetof(GFX_UNICODE_CELL, codepoint), offsetof(GFX_UNICODE_CELL, red));
+#endif
+}
+
+static void
+gfx_markbrowserready()
+{
+#ifdef __EMSCRIPTEN__
+    if (glbBrowserGameReady)
+	return;
+    glbBrowserGameReady = true;
+    MAIN_THREAD_EM_ASM({
+	if (globalThis.__defocusMarkGameReady) {
+	    globalThis.__defocusMarkGameReady();
+	}
+    });
 #endif
 }
 
@@ -578,6 +610,7 @@ gfx_flush()
 {
     TCODConsole::flush();
     gfx_drawunicode();
+    gfx_markbrowserready();
 }
 
 void
@@ -837,11 +870,15 @@ int glbFakeTerminalCursorX = 0;
 void
 gfx_delay(int waitms)
 {
+#ifdef __EMSCRIPTEN__
+    emscripten_thread_sleep(waitms);
+#else
     int		startms = (int) TCOD_sys_elapsed_milli();
 
     while ( (int) (TCOD_sys_elapsed_milli()) - startms < waitms)
     {
     }
+#endif
 }
 
 void

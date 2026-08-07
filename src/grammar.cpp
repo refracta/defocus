@@ -769,8 +769,7 @@ gram_conjugate(const char *verb, VERB_PERSON person, bool past)
 
     if (language_is_korean())
     {
-	buf.strcpy(language_text(verb));
-	return buf;
+	return language_verb(verb);
     }
 
     space = strchr(verb, ' ');

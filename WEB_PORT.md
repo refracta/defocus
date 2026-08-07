@@ -24,7 +24,22 @@ verified before extraction.  That tag resolves to upstream commit
 `web/libtcod-1.15.1-emscripten.patch` fixes modern libc++'s byte-buffer type
 and selects libtcod's software SDL2 renderer in an Emscripten pthread.  All
 game logic still runs as native WebAssembly code.  The Pages artifact includes
-both Defocus's license and libtcod's BSD license.
+Defocus's license, libtcod's BSD license, and the font notice.
+
+## Korean localization
+
+The browser language or the English/한국어 buttons select the runtime
+language.  Korean coverage includes the narrative database, help, menus,
+generated items and creatures, status text, and dynamic action/combat
+messages.  `tools/check_localization.py` verifies catalogue keys, Unicode NFC,
+and runtime placeholders.
+
+Defocus's bitmap tileset does not contain Hangul.  The port keeps map and
+ASCII glyphs on libtcod's SDL canvas and draws Unicode UI cells on a separate
+transparent canvas.  This avoids modifying the game simulation or replacing
+the original tileset.  The overlay uses the unmodified Nanum Square font
+(SHA-256 `5a51deae5237435d9a0bc0cc6cc30619a914b29801f895698cfdacadcad06e94`)
+under the SIL Open Font License 1.1.
 
 ## GitHub Pages
 
