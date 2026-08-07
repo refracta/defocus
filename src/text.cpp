@@ -20,6 +20,7 @@ using namespace std;
 #include "grammar.h"
 #include "rand.h"
 #include "thread.h"
+#include "language.h"
 
 PTRLIST<char *> glbTextEntry;
 PTRLIST<char *> glbTextKey;
@@ -44,6 +45,7 @@ void
 text_registervariable(const char *variable, const char *value)
 {
     AUTOLOCK	a(glbTextLock);
+    value = language_text(value);
     // First see if we have the key..
     int		key;
     for (key = 0; key < glbVariableKeys.entries(); key++)
@@ -177,12 +179,12 @@ text_init()
 {
     text_names_init();
 
-    ifstream	is("../text.txt");
-    char	line[500];
+    ifstream	is(language_is_korean() ? "../text_ko.txt" : "../text.txt");
+    char	line[2048];
     bool	hasline = false;
     char	*text;
 
-    while (hasline || is.getline(line, 500))
+    while (hasline || is.getline(line, 2048))
     {
 	text_striplf(line);
 	hasline = false;
@@ -198,7 +200,7 @@ text_init()
 	    glbTextKey.append(MYstrdup(line));
 	    // Rest is the message...
 	    text = MYstrdup("");
-	    while (is.getline(line, 500))
+	    while (is.getline(line, 2048))
 	    {
 		text_striplf(line);
 		int		firstnonws;

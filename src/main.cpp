@@ -59,6 +59,7 @@ int		 glbLevelStartMS = -1;
 #include "rand.h"
 #include "gfxengine.h"
 #include "config.h"
+#include "language.h"
 #include "builder.h"
 #include "dircontrol.h"
 #include "thesaurus.h"
@@ -497,9 +498,15 @@ redrawWorldNoFlush()
 	glbJacob->appendText("\n");
 
 	BUF		buf;
-	buf.sprintf("   Your Probability: %03.2f%%\n", BOUND(100*glbVerse->mapDensityRaw(given), 0, 100));
+	if (language_is_korean())
+	    buf.sprintf("   나의 확률: %03.2f%%\n", BOUND(100*glbVerse->mapDensityRaw(given), 0, 100));
+	else
+	    buf.sprintf("   Your Probability: %03.2f%%\n", BOUND(100*glbVerse->mapDensityRaw(given), 0, 100));
 	glbJacob->appendText(buf);
-	buf.sprintf("Monster Probability: %03.2f%%\n", BOUND(100*glbVerse->mobDensityRaw(given), 0, 100));
+	if (language_is_korean())
+	    buf.sprintf("괴물 확률: %03.2f%%\n", BOUND(100*glbVerse->mobDensityRaw(given), 0, 100));
+	else
+	    buf.sprintf("Monster Probability: %03.2f%%\n", BOUND(100*glbVerse->mobDensityRaw(given), 0, 100));
 	glbJacob->appendText(buf);
 
 	glbJacob->appendText("\n");
@@ -513,11 +520,11 @@ redrawWorldNoFlush()
 	    HEALTHLEVEL_NAMES health = (HEALTHLEVEL_NAMES) ihealth;
 	    buf.clear();
 	    glbJacob->setTextAttr(glb_healthleveldefs[health].attr);
-	    buf.strcat(gram_capitalize(glb_healthleveldefs[health].histogram));
+	    buf.strcat(gram_capitalize(language_text(glb_healthleveldefs[health].histogram)));
 	    // Guess who fixed a typo of "Critically" and thereby broke
 	    // the word wrap in the initial 7drl, finding out
 	    // after everything is up?
-	    for (int i = 0; i < 18 - buf.strlen(); i++)
+	    for (int i = 0; i < 18 - gfx_utf8width(buf.buffer()); i++)
 		glbJacob->appendText(" ");
 	    glbJacob->appendText(buf);
 
@@ -548,7 +555,11 @@ redrawWorldNoFlush()
 	glbStatLine->setTextAttr(ATTR_NORMAL);
 	BUF		 buf;
 
-	buf.sprintf("The Labyrinth Floor: %2d/%d ",
+	if (language_is_korean())
+	    buf.sprintf("미궁 층: %2d/%d ",
+		    (avatar->pos().depth()), GAMEDEF::rules().bosslevel);
+	else
+	    buf.sprintf("The Labyrinth Floor: %2d/%d ",
 		    (avatar->pos().depth()), 
 		    GAMEDEF::rules().bosslevel);
 	glbStatLine->appendText(buf);
@@ -575,7 +586,11 @@ redrawWorldNoFlush()
 		avatar->getMaxMP());
 	glbStatLine->appendText(buf);
 
-	buf.sprintf("Level: %2d (%d/%d) ",
+	if (language_is_korean())
+	    buf.sprintf("레벨: %2d (%d/%d) ",
+		avatar->getLevel(), avatar->getExp(), LEVEL::expFromLevel(avatar->getLevel()+1));
+	else
+	    buf.sprintf("Level: %2d (%d/%d) ",
 		avatar->getLevel(), avatar->getExp(), LEVEL::expFromLevel(avatar->getLevel()+1)
 		);
 	glbStatLine->appendText(buf);
@@ -593,7 +608,10 @@ redrawWorldNoFlush()
 		glbStatLine->setTextAttr(ATTR_ORANGE);
 	    else if (percent > 0.5)
 		glbStatLine->setTextAttr(ATTR_YELLOW);
-	    buf.sprintf("Time to Apocalypse: %d", glbMap->timeToApocalypse());
+	    if (language_is_korean())
+		buf.sprintf("종말까지: %d", glbMap->timeToApocalypse());
+	    else
+		buf.sprintf("Time to Apocalypse: %d", glbMap->timeToApocalypse());
 	}
 	else
 	{
@@ -611,7 +629,7 @@ redrawWorldNoFlush()
 	{
 	    buf.clear();
 	    glbStatLine->setTextAttr(glb_healthleveldefs[avatar->healthStatus()].attr);
-	    buf.strcat(gram_capitalize(avatar->healthStatusDescr()));
+	    buf.strcat(gram_capitalize(language_text(avatar->healthStatusDescr())));
 	    buf.strcat(" ");
 	    glbStatLine->appendText(buf);
 	    anystatus = true;
@@ -620,7 +638,7 @@ redrawWorldNoFlush()
 	{
 	    buf.clear();
 	    glbStatLine->setTextAttr(glb_foodleveldefs[avatar->foodStatus()].attr);
-	    buf.strcat(gram_capitalize(avatar->foodStatusDescr()));
+	    buf.strcat(gram_capitalize(language_text(avatar->foodStatusDescr())));
 	    buf.strcat(" ");
 	    glbStatLine->appendText(buf);
 	    anystatus = true;
@@ -645,7 +663,7 @@ redrawWorldNoFlush()
                     buf.strcat("Resist ");
                 else
                     buf.strcat("Vuln ");
-                buf.strcat(gram_capitalize(GAMEDEF::elementdef(item->element())->name));
+		buf.strcat(gram_capitalize(language_text(GAMEDEF::elementdef(item->element())->name)));
 		buf.strcat(" ");
             }
             else
@@ -738,7 +756,7 @@ void
 redrawWorld()
 {
     redrawWorldNoFlush();
-    TCODConsole::flush();
+    gfx_flush();
 }
 
 // Pops up the given text onto the screen.
@@ -1064,8 +1082,8 @@ chooseItem(const char *prompt, const OP &op, bool includeground=false, int *numb
 
 if (!glbConfig->myUseMenus)
 {
-    BUF		report;
-    report.sprintf("%s\n[", prompt);
+	BUF		report;
+	report.sprintf("%s\n[", language_text(prompt));
     if (number)
 	report.strcat("#");
     for (auto && item : filteritems)
@@ -1119,9 +1137,9 @@ if (!glbConfig->myUseMenus)
 	    *number = key - '0';
 	    BUF	amt;
 	    if (*number)
-		amt.sprintf("Limit to %d.", *number);
+		amt.sprintf(language_text("Limit to %d."), *number);
 	    else
-		amt.sprintf("No limit.", *number);
+		amt.strcpy(language_text("No limit."));
 	    msg_report(amt);
 	}
 	else
@@ -1147,9 +1165,10 @@ else
 	BUF		buf;
 	buf.sprintf("[%c] %s%s%s%s", item->inventoryLetter(),
 		gram_capitalize(item->getName()).buffer(),
-		item->isEquipped() ? " (equipped)" : "",
-		item->isWielded() ? " (wielded)" : "",
-		(item->isSpellbook() && mob->isSpellMemorized(item->asSpell()))  ? " (known)" : ""
+		item->isEquipped() ? language_text(" (equipped)") : "",
+		item->isWielded() ? language_text(" (wielded)") : "",
+		(item->isSpellbook() && mob->isSpellMemorized(item->asSpell()))
+		    ? language_text(" (known)") : ""
 		);
 	glbChooser->appendChoice(buf);
     }
@@ -1195,7 +1214,8 @@ if (!glbConfig->myUseMenus)
 	msg_report("  [*] List All\n");
 	{
 	    BUF		buf;
-	    buf.sprintf("[a-%c?*]> ", 'a' + MIN(filteritems.entries(), 26)-1);
+	    buf.sprintf(language_text("[a-%c?*]> "),
+		    'a' + MIN(filteritems.entries(), 26)-1);
 	    msg_report(buf);
 	}
 	redrawWorld();
@@ -1263,9 +1283,10 @@ else
 	BUF		buf;
 	buf.sprintf("%s%s%s%s", 
 		gram_capitalize(item->getName()).buffer(),
-		item->isEquipped() ? " (equipped)" : "",
-		item->isWielded() ? " (wielded)" : "",
-		(item->isSpellbook() && mob->isSpellMemorized(item->asSpell()))  ? " (known)" : ""
+		item->isEquipped() ? language_text(" (equipped)") : "",
+		item->isWielded() ? language_text(" (wielded)") : "",
+		(item->isSpellbook() && mob->isSpellMemorized(item->asSpell()))
+		    ? language_text(" (known)") : ""
 		);
 	glbChooser->appendChoice(buf);
     }
@@ -1895,7 +1916,10 @@ reportLocations(MAP *map, POSLIST poslist, const char *verb, bool domobs, bool d
     });
 
     BUF		report;
-    report.sprintf("You %s ", verb);
+    if (language_is_korean())
+	report.strcpy(!strcmp(verb, "mapped") ? "지도에 표시된 것: " : "보이는 것: ");
+    else
+	report.sprintf("You %s ", verb);
     bool		comma = false;
     ITEMLIST items;
     MOBLIST mobs;
@@ -1913,6 +1937,12 @@ reportLocations(MAP *map, POSLIST poslist, const char *verb, bool domobs, bool d
 	    pos.getAllMobs(mobs);
 	    bool subcomma = comma;
 
+	    if (language_is_korean())
+	    {
+		report.appendSprintf("%s%s에 ", comma ? ", " : "",
+			rand_describeoffset(dx, dy).buffer());
+		subcomma = false;
+	    }
 	    for (auto && mob : mobs)
 	    {
 		report.appendSprintf("%s%s", subcomma ? ", " : "",
@@ -1920,8 +1950,8 @@ reportLocations(MAP *map, POSLIST poslist, const char *verb, bool domobs, bool d
 
 		subcomma = true;
 	    }
-	    report.appendSprintf(" at %s", 
-		    rand_describeoffset(dx, dy).buffer());
+	    if (!language_is_korean())
+		report.appendSprintf(" at %s", rand_describeoffset(dx, dy).buffer());
 
 	}  
 	else if (doitems)
@@ -1930,6 +1960,12 @@ reportLocations(MAP *map, POSLIST poslist, const char *verb, bool domobs, bool d
 	    pos.getAllItems(items);
 	    bool subcomma = comma;
 
+	    if (language_is_korean())
+	    {
+		report.appendSprintf("%s%s에 ", comma ? ", " : "",
+			rand_describeoffset(dx, dy).buffer());
+		subcomma = false;
+	    }
 	    for (auto && item : items)
 	    {
 		report.appendSprintf("%s%s", subcomma ? ", " : "",
@@ -1937,15 +1973,19 @@ reportLocations(MAP *map, POSLIST poslist, const char *verb, bool domobs, bool d
 
 		subcomma = true;
 	    }
-	    report.appendSprintf(" at %s", 
-		    rand_describeoffset(dx, dy).buffer());
+	    if (!language_is_korean())
+		report.appendSprintf(" at %s", rand_describeoffset(dx, dy).buffer());
 
 	}
 	else if (dolegends)
 	{
-	    report.appendSprintf("%s%s at %s", comma ? ", " : "",
-		    pos.defn().legend, 
-		    rand_describeoffset(dx, dy).buffer());
+	    if (language_is_korean())
+		report.appendSprintf("%s%s에 %s", comma ? ", " : "",
+			rand_describeoffset(dx, dy).buffer(),
+			language_text(pos.defn().legend));
+	    else
+		report.appendSprintf("%s%s at %s", comma ? ", " : "",
+			pos.defn().legend, rand_describeoffset(dx, dy).buffer());
 	}
 	comma = true;
     }
@@ -2553,19 +2593,19 @@ buildInventory(MOB *mob, PTRLIST<int> &items, bool dointrinsics)
 	    if (item->isWielded())
 	    {
 		BUF		equip;
-		equip.sprintf("%s (wielded)", name.buffer());
+		equip.sprintf(language_text("%s (wielded)"), name.buffer());
 		name.strcpy(equip);
 	    }
 	    if (item->isEquipped())
 	    {
 		BUF		equip;
-		equip.sprintf("%s (equipped)", name.buffer());
+		equip.sprintf(language_text("%s (equipped)"), name.buffer());
 		name.strcpy(equip);
 	    }
 	    if (item->isSpellbook() && mob->isSpellMemorized(item->asSpell()))
 	    {
 		BUF		equip;
-		equip.sprintf("%s (known)", name.buffer());
+		equip.sprintf(language_text("%s (known)"), name.buffer());
 		name.strcpy(equip);
 	    }
 
@@ -2807,7 +2847,10 @@ buildZapList(MOB *mob, PTRLIST<SPELL_NAMES> &list)
 	    {
 		BUF		buf;
 
-		buf.sprintf("Cast %s", GAMEDEF::spelldef(spell)->name);
+		if (language_is_korean())
+		    buf.sprintf("%s 시전", language_text(GAMEDEF::spelldef(spell)->name));
+		else
+		    buf.sprintf("Cast %s", GAMEDEF::spelldef(spell)->name);
 		glbChooser->appendChoice(buf);
 		list.append(spell);
 		if (spell == glbLastSpell)
@@ -2976,7 +3019,7 @@ chooseSpell(const char *prompt)
 if (!glbConfig->myUseMenus)
 {
     BUF fullprompt;
-    fullprompt.strcpy(prompt);
+    fullprompt.strcpy(language_text(prompt));
     fullprompt.strcat("\n[");
     for (auto && spell : spelllist)
     {
@@ -3002,7 +3045,7 @@ if (!glbConfig->myUseMenus)
                 msg_newturn();
                 return chosen;
             }
-            msg_report(GAMEDEF::spelldef(chosen)->name);
+            msg_report(language_text(GAMEDEF::spelldef(chosen)->name));
             msg_report("\n");
             return chosen;
         }
@@ -3016,7 +3059,7 @@ if (!glbConfig->myUseMenus)
                 BUF     line;
                 line.sprintf("  [%c] %s (%d)\n",
                         mob->spellLetter(spell),
-                        GAMEDEF::spelldef(spell)->name,
+			language_text(GAMEDEF::spelldef(spell)->name),
 			GAMEDEF::spelldef(spell)->mana);
                 msg_report(line);
             }
@@ -3043,7 +3086,7 @@ else
 	BUF     line;
 	line.sprintf("[%c] %s (%d)\n",
 		mob->spellLetter(spell),
-		GAMEDEF::spelldef(spell)->name,
+		language_text(GAMEDEF::spelldef(spell)->name),
 		GAMEDEF::spelldef(spell)->mana);
 	glbChooser->appendChoice(line);
     }
@@ -3134,7 +3177,7 @@ if (!glbConfig->myUseMenus)
     FOREACH_HELP(opt)
     {
 	u8		key = 'a' + opt;
-	optquery.appendSprintf("  [%c] %s\n", key, glb_helpdefs[opt].name);
+	optquery.appendSprintf("  [%c] %s\n", key, language_text(glb_helpdefs[opt].name));
 	lastkey = key;
     }
     optquery.appendSprintf("[a-%c]> ", lastkey);
@@ -3268,7 +3311,7 @@ if (!glbConfig->myUseMenus)
     {
 	u8		key = 'a' + opt;
 	lastkey = key;
-	optquery.appendSprintf("  [%c] %s\n", key, glb_optiondefs[opt].name);
+	optquery.appendSprintf("  [%c] %s\n", key, language_text(glb_optiondefs[opt].name));
     }
     optquery.appendSprintf("[a-%c]> ", lastkey);
     msg_report(optquery);
@@ -3735,7 +3778,8 @@ queryOfferPrice(COMMAND &cmd)
     BUF		query;
     BUF		itemname = item->getSingleName();
 
-    query.sprintf("You notice %s has %d gold.\nHow much will you demand for %s?\n",
+    query.sprintf(language_text(
+	    "You notice %s has %d gold.\nHow much will you demand for %s?\n"),
 	    at->getName().buffer(),
 	    at->getGold(),
 	    itemname.buffer() );
@@ -3768,7 +3812,8 @@ queryPurchasePrice(COMMAND &cmd)
     BUF		query;
     BUF		itemname = item->getSingleName();
 
-    query.sprintf("You have %d gold.\nHow much will you offer for %s?\n",
+    query.sprintf(language_text(
+	    "You have %d gold.\nHow much will you offer for %s?\n"),
 	    avatar->getGold(),
 	    itemname.buffer() );
 
@@ -3886,9 +3931,10 @@ printInventory(MOB *mob, const OP &op)
 	line.sprintf("  [%c] %s%s%s%s\n",
 		item->inventoryLetter(),
 		gram_capitalize(item->getName()).buffer(),
-		item->isEquipped() ? " (equipped)" : "",
-		item->isWielded() ? " (wielded)" : "",
-		(item->isSpellbook() && mob->isSpellMemorized(item->asSpell()))  ? " (known)" : ""
+		item->isEquipped() ? language_text(" (equipped)") : "",
+		item->isWielded() ? language_text(" (wielded)") : "",
+		(item->isSpellbook() && mob->isSpellMemorized(item->asSpell()))
+		    ? language_text(" (known)") : ""
                 );
 	msg_report(line);
         count++;
@@ -3936,14 +3982,14 @@ printAllIntrinsics(MOB *mob)
     }
 
     BUF         report;
-    report.strcat("You are ");
+    report.strcat(language_is_korean() ? "현재 상태: " : "You are ");
     int         count = 0;
     for (int i = 0; i < items.entries(); i++)
     {
         if (i)
         {
             report.strcat(", ");
-            if (i == items.entries()-1)
+	    if (!language_is_korean() && i == items.entries()-1)
             {
                 // Note this implies Oxford comman like God intended.
                 report.strcat("and ");
@@ -4110,6 +4156,7 @@ main(int argc, char **argv)
     for (int i = 0; i < 10000; i++)
 	rand_choice(2);
 
+    language_init();
     text_init();
 
     gfx_init();
@@ -4628,7 +4675,7 @@ if (!glbConfig->myUseMenus)
                     {
 			BUF	report;
 			msg_newturn();
-			report.sprintf("Details on what?\n[a-%c]> ",
+			report.sprintf(language_text("Details on what?\n[a-%c]> "),
 			    'a' + nitem-1);
 			msg_report(report);
 			redrawWorld();
@@ -4780,8 +4827,8 @@ else
 		{
 		    BUF		prompt;
 		    ITEM 	*target = glbMap->avatar()->inventory()(itemno);
-		    prompt.sprintf("Enhance %s with what?",
-			    target->getSingleArticleName().buffer());
+		    prompt.sprintf(language_text("Enhance %s with what?"),
+			target->getSingleArticleName().buffer());
 		    actionFromChosenItem(ACTION_TRANSMUTE, prompt.buffer(),
 			[target = target, map = glbMap.get()]
 			(ITEM *item) -> bool

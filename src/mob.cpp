@@ -22,6 +22,7 @@
 #include "thesaurus.h"
 #include "level.h"
 #include "config.h"
+#include "language.h"
 
 #include <stdio.h>
 
@@ -622,18 +623,23 @@ MOB::getName() const
     BUF		result;
 
     if (isAvatar())
-	result.reference("you");
+	result.reference(language_text("you"));
     else if (myName.isstring())
 	result = myName;
     else
     {
 	result = thesaurus_expand(mySeed, getDefinition());
+	if (language_is_korean())
+	    result = language_text(result);
     }
 
     if (hasItem(ITEM_ASLEEP) && !isAvatar())
     {
 	BUF	tmp;
-	tmp.sprintf("sleeping %s", result.buffer());
+	if (language_is_korean())
+	    tmp.sprintf("잠든 %s", result.buffer());
+	else
+	    tmp.sprintf("sleeping %s", result.buffer());
 	result = tmp;
     }
 
@@ -683,6 +689,50 @@ MOB::buildSpellDescr(SPELL_NAMES spell)
     BUF		stats, descr;
 
     SPELL_DEF		*def = GAMEDEF::spelldef(spell);
+
+    if (language_is_korean())
+    {
+	stats.sprintf("주문: %s (%s)\n", language_text(def->name), language_text(def->verb));
+	descr.strcat(stats);
+	if (def->timeout)
+	{
+	    stats.sprintf("재사용 대기: %d  ", def->timeout);
+	    descr.strcat(stats);
+	}
+	if (def->mana || def->reqfullmana)
+	{
+	    if (def->reqfullmana)
+		descr.strcat("마나: 전부  ");
+	    else
+	    {
+		stats.sprintf("마나: %d  ", def->mana);
+		descr.strcat(stats);
+	    }
+	}
+	if (def->radius > 1)
+	{
+	    stats.sprintf("반경: %d  ", def->radius);
+	    descr.strcat(stats);
+	}
+	if (def->piercing) descr.strcat("관통 ");
+	if (def->blast) descr.strcat("근접 폭발\n");
+	else if (def->cone) descr.strcat("부채꼴\n");
+	else if (def->range > 1)
+	{
+	    stats.sprintf("사거리: %d\n", def->range);
+	    descr.strcat(stats);
+	}
+	else descr.strcat("\n");
+	if (!def->needsdir) descr.strcat("자신을 대상으로 함\n");
+	stats = buildEffectDescr((EFFECT_NAMES) def->effect);
+	if (stats.isstring())
+	{
+	    descr.strcat("효과: ");
+	    descr.strcat(stats);
+	    descr.strcat("\n");
+	}
+	return descr;
+    }
 
     stats.sprintf("Spell: %s (%s)\n", def->name, def->verb);
     descr.strcat(stats);
@@ -750,6 +800,31 @@ MOB::buildAttackDescr(ATTACK_NAMES attack)
     BUF		stats, descr;
 
     ATTACK_DEF		*def = GAMEDEF::attackdef(attack);
+    if (language_is_korean())
+    {
+	stats.sprintf("공격: %s (%s)\n", language_text(def->noun), language_text(def->verb));
+	descr.strcat(stats);
+	stats.sprintf("   피해: %s\n", def->damage.format().buffer());
+	descr.strcat(stats);
+	if (def->chancebonus)
+	{
+	    stats.sprintf("   명중 보너스: %d\n", def->chancebonus);
+	    descr.strcat(stats);
+	}
+	if (def->element != ELEMENT_PHYSICAL)
+	{
+	    stats.sprintf("   원소: %s\n", language_text(GAMEDEF::elementdef(def->element)->name));
+	    descr.strcat(stats);
+	}
+	stats = buildEffectDescr((EFFECT_NAMES) def->effect);
+	if (stats.isstring())
+	{
+	    descr.strcat("   효과: ");
+	    descr.strcat(stats);
+	    descr.append('\n');
+	}
+	return descr;
+    }
     stats.sprintf("Attack: %s (%s)\n", def->noun, def->verb);
     descr.strcat(stats);
     stats.sprintf("   Damage: %s\n", def->damage.format().buffer());
@@ -779,6 +854,37 @@ BUF
 MOB::buildSpecialDescr(MOB_NAMES mob)
 {
     BUF		descr, stats;
+
+    if (language_is_korean())
+    {
+	descr.strcat(language_text(defn(mob).descr));
+	if (defn(mob).resistance != ELEMENT_NONE)
+	{
+	    stats.sprintf("%s 피해를 받지 않습니다.  ",
+		language_text(GAMEDEF::elementdef(defn(mob).resistance)->name));
+	    descr.strcat(stats);
+	}
+	if (defn(mob).vulnerability != ELEMENT_NONE)
+	{
+	    stats.sprintf("%s에 특히 취약합니다.  ",
+		language_text(GAMEDEF::elementdef(defn(mob).vulnerability)->name));
+	    descr.strcat(stats);
+	}
+	if (defn(mob).isslow) descr.strcat("느리고 무겁게 움직입니다.  ");
+	if (defn(mob).isfast) descr.strcat("놀라울 속도로 움직입니다.  ");
+	if (defn(mob).isvampire) descr.strcat("적의 피를 마셔 힘을 얻습니다.  ");
+	if (defn(mob).isregenerate) descr.strcat("놀라운 속도로 상처를 회복합니다.  ");
+	if (defn(mob).candig) descr.strcat("단단한 바위를 파헤칠 수 있습니다.  ");
+	if (defn(mob).swallows) descr.strcat("적을 통째로 삼킬 수 있습니다.  ");
+	if (defn(mob).breeder) descr.strcat("매우 빠르게 번식합니다.  ");
+	if (defn(mob).eggtype != MOB_NONE) descr.strcat("알을 낳을 수 있습니다.  ");
+	if (defn(mob).isthief) descr.strcat("흥미로운 물건을 훔칩니다.  ");
+	if (defn(mob).canleap) descr.strcat("멀리 도약할 수 있습니다.  ");
+	if (defn(mob).corrosiveblood) descr.strcat("부식성 피가 자신을 친 무기를 손상시킵니다.  ");
+	if (defn(mob).passwall) descr.strcat("벽을 통과해 움직입니다.  ");
+	if (defn(mob).sightrange < 5) descr.strcat("시야가 짧습니다.  ");
+	return descr;
+    }
 
     descr.strcat(defn(mob).descr);
 
@@ -853,6 +959,41 @@ void
 MOB::describe() const
 {
     BUF		descr;
+
+    if (language_is_korean())
+    {
+	descr.sprintf("%s의 상태: %s.  ", getName().buffer(), language_text(healthStatusDescr()));
+	descr.appendSprintf("허기: %s.  ", language_text(foodStatusDescr()));
+	if (isSwallowed()) descr.strcat("삼켜진 상태입니다.  ");
+
+	int any = 0;
+	for (auto &&item : inventory())
+	{
+	    if (!item->isFlag()) continue;
+	    if (!any) descr.strcat("내재 효과: ");
+	    else descr.strcat(", ");
+	    descr.strcat(item->getName());
+	    any++;
+	}
+	if (any) descr.strcat(".  ");
+
+	for (auto &&item : inventory())
+	{
+	    if (item->isFlag() || (!item->isEquipped() && !item->isWielded())) continue;
+	    if (item->isWielded()) descr.appendSprintf("%s을(를) 들고 있습니다.  ", item->getName().buffer());
+	    else if (item->isRanged()) descr.appendSprintf("%s을(를) 준비했습니다.  ", item->getName().buffer());
+	    else descr.appendSprintf("%s을(를) 착용했습니다.  ", item->getName().buffer());
+	}
+
+	if (isAvatar())
+	{
+	    descr.appendSprintf("레벨 %d, 경험치 %d/%d.\n",
+		getLevel(), getExp(), LEVEL::expFromLevel(getLevel()+1));
+	    descr.appendSprintf("현재 %d층입니다.\n", pos().depth());
+	}
+	msg_report(language_resolve_particles(descr));
+	return;
+    }
 
     // Always in current tense as you are dead, not were dead.
     formatAndReport("%S <be> %o.", healthStatusDescr());
@@ -938,6 +1079,96 @@ MOB::getLongDescription() const
     const char  *possessive = "their";
     const char  *are = "are";
     const char  *have = "have";
+
+    if (language_is_korean())
+    {
+	descr.strcpy(getName());
+	stats.sprintf(", %s\n", language_text(healthStatusDescr()));
+	descr.strcat(stats);
+	if (getMaxMP())
+	{
+	    stats.sprintf("  마나: %d / %d", getMP(), getMaxMP());
+	    descr.strcat(stats);
+	}
+	descr.strcat("\n");
+
+	detail = text_lookup("mob", getRawName());
+	detail.stripTrailingWS();
+	descr.strcat("\n");
+	descr.strcat(detail);
+	descr.strcat("\n");
+
+	if (!isAvatar())
+	{
+	    const char *rarity = "유일한 생물";
+	    if (defn().rarity > 0)
+		rarity = defn().rarity >= 100 ? "흔한 생물" : "희귀한 생물";
+	    stats.sprintf("\n%s은(는) %s입니다.  %s  ",
+		getName().buffer(), rarity, language_text(glb_aidefs[getAI()].descr));
+	    descr.strcat(stats);
+	    descr.strcat(buildSpecialDescr(getDefinition()));
+	    descr.strcat("\n");
+	}
+	else
+	{
+	    stats.sprintf("당신은(는) %s 상태입니다.\n", language_text(foodStatusDescr()));
+	    descr.strcat(stats);
+	}
+
+	int reduction = getDamageReduction(ELEMENT_PHYSICAL);
+	if (reduction) descr.appendSprintf("피해 감소: %d", reduction);
+	if (defn().dodgebonus)
+	{
+	    if (reduction) descr.strcat("; ");
+	    descr.appendSprintf("회피 보너스: %d", defn().dodgebonus);
+	}
+	if (defn().dodgebonus || reduction) descr.append('\n');
+
+	if (getMeleeAttack() != ATTACK_NONE)
+	{
+	    ATTACK_DEF *attack = GAMEDEF::attackdef(getMeleeAttack());
+	    descr.appendSprintf("\n%s 공격으로 %s 피해를 줍니다.",
+		language_text(attack->verb), attack->damage.format().buffer());
+	}
+	if ((defn().range_valid && defn().range_range) || lookupRanged())
+	{
+	    descr.appendSprintf("\n\n최대 %d칸 거리까지 공격할 수 있습니다", getRangedRange());
+	    if (defn().range_recharge)
+		descr.appendSprintf(", %d턴마다 한 번 사용합니다.  ", defn().range_recharge);
+	    else descr.strcat(".  ");
+	    ATTACK_DEF *attack = GAMEDEF::attackdef(getRangedAttack());
+	    descr.appendSprintf("%s 공격으로 %s 피해를 줍니다.",
+		language_text(attack->verb), attack->damage.format().buffer());
+	}
+	descr.append('\n');
+
+	int any = 0;
+	for (auto &&item : inventory())
+	{
+	    if (!item->isFlag()) continue;
+	    if (!any) descr.strcat("내재 효과: ");
+	    else descr.strcat(", ");
+	    descr.strcat(item->getName());
+	    any++;
+	}
+	if (any) descr.strcat(".  ");
+	for (auto &&item : inventory())
+	{
+	    if (item->isFlag() || (!item->isEquipped() && !item->isWielded())) continue;
+	    if (item->isWielded()) descr.appendSprintf("%s을(를) 들고 있습니다.  ", item->getName().buffer());
+	    else if (item->isRanged()) descr.appendSprintf("%s을(를) 준비했습니다.  ", item->getName().buffer());
+	    else descr.appendSprintf("%s을(를) 착용했습니다.  ", item->getName().buffer());
+	    any++;
+	}
+	if (any) descr.strcat("\n");
+
+	if (isAvatar())
+	    descr.appendSprintf("\n레벨: %d   경험치: %d / %d\n",
+		getLevel(), getExp(), LEVEL::expFromLevel(getLevel()+1));
+	if (getExtraLives() > 0)
+	    descr.appendSprintf("여분 목숨: %d\n", getExtraLives());
+	return language_resolve_particles(descr);
+    }
 
     descr.strcpy(gram_capitalize(getName()));
     stats.sprintf(", %s\n", healthStatusDescr());
@@ -1711,8 +1942,8 @@ MOB::healthStatusDescr() const
     HEALTHLEVEL_NAMES l = healthStatus();
 
     if (defn().isconstruct)
-	return glb_healthleveldefs[l].construct;
-    return glb_healthleveldefs[l].normal;
+	return language_text(glb_healthleveldefs[l].construct);
+    return language_text(glb_healthleveldefs[l].normal);
 }
 
 HEALTHLEVEL_NAMES
@@ -1752,7 +1983,7 @@ MOB::manaStatusDescr() const
 {
     MANALEVEL_NAMES l = manaStatus();
 
-    return glb_manaleveldefs[l].normal;
+    return language_text(glb_manaleveldefs[l].normal);
 }
 
 MANALEVEL_NAMES
@@ -1779,7 +2010,7 @@ MOB::foodStatusDescr() const
 {
     FOODLEVEL_NAMES l = foodStatus();
 
-    return glb_foodleveldefs[l].normal;
+    return language_text(glb_foodleveldefs[l].normal);
 }
 
 FOODLEVEL_NAMES
@@ -1919,6 +2150,58 @@ MOB::buildEffectDescr(EFFECT_NAMES effect)
 
     if (effect == EFFECT_NONE)
 	return descr;
+    if (language_is_korean())
+    {
+	switch (def->type)
+	{
+	    case NUM_EFFECTCLASSS:
+	    case EFFECTCLASS_NONE:
+		break;
+	    case EFFECTCLASS_HEAL:
+		descr.sprintf("체력을 %s 회복합니다.  ", def->amount.format().buffer());
+		break;
+	    case EFFECTCLASS_GAINMANA:
+		descr.sprintf("마나를 %s 회복합니다.  ", def->amount.format().buffer());
+		break;
+	    case EFFECTCLASS_LOSEMANA:
+		descr.sprintf("마나를 %s 잃습니다.  ", def->amount.format().buffer());
+		break;
+	    case EFFECTCLASS_GAINFOOD:
+		descr.sprintf("포만도를 %s 얻습니다.  ", def->amount.format().buffer());
+		break;
+	    case EFFECTCLASS_LOSEFOOD:
+		descr.sprintf("포만도를 %s 소모합니다.  ", def->amount.format().buffer());
+		break;
+	    case EFFECTCLASS_POISON:
+		descr.sprintf("%s턴 동안 중독시킵니다.  ", def->duration.format().buffer());
+		break;
+	    case EFFECTCLASS_CURE:
+		descr.strcpy("독을 치료합니다.  ");
+		break;
+	    case EFFECTCLASS_DAMAGE:
+		descr.sprintf("%s의 %s 피해를 줍니다.  ", def->amount.format().buffer(),
+		    language_text(GAMEDEF::elementdef(def->element)->name));
+		break;
+	    case EFFECTCLASS_SCALED_DAMAGE:
+		descr.sprintf("%s%% 피해를 줍니다.  ", def->amount.format().buffer());
+		break;
+	    case EFFECTCLASS_RESIST:
+		descr.sprintf("%s턴 동안 %s 저항을 부여합니다.  ", def->duration.format().buffer(),
+		    language_text(GAMEDEF::elementdef(def->element)->name));
+		break;
+	    case EFFECTCLASS_VULNERABLE:
+		descr.sprintf("%s턴 동안 %s 취약을 부여합니다.  ", def->duration.format().buffer(),
+		    language_text(GAMEDEF::elementdef(def->element)->name));
+		break;
+	    case EFFECTCLASS_GAINITEM:
+		descr.sprintf("%s턴 동안 %s을(를) 부여합니다.  ", def->duration.format().buffer(),
+		    language_text(GAMEDEF::itemdef(def->itemflag)->name));
+		break;
+	}
+	if (def->next != EFFECT_NONE)
+	    descr.strcat(buildEffectDescr(def->next));
+	return descr;
+    }
     switch (def->type)
     {
 	case NUM_EFFECTCLASSS:
@@ -2012,7 +2295,10 @@ MOB::applyEffect(MOB *src, EFFECT_NAMES effect, ATTACKSTYLE_NAMES attackstyle)
 	    
 	    // heal = MIN(heal, getMaxHP()-getHP());
 
-	    healstring.sprintf("%%S <heal> %d damage.", heal);
+	    if (language_is_korean())
+		healstring.sprintf("%%S이(가) 체력을 %d 회복했다.", heal);
+	    else
+		healstring.sprintf("%%S <heal> %d damage.", heal);
 	    formatAndReport(healstring);
 	    gainHP(heal);
 	    break;
@@ -2023,7 +2309,10 @@ MOB::applyEffect(MOB *src, EFFECT_NAMES effect, ATTACKSTYLE_NAMES attackstyle)
 	    BUF		healstring;
 	    int		heal = def->amount.roll();
 
-	    healstring.sprintf("%%S <regain> %d mana.", heal);
+	    if (language_is_korean())
+		healstring.sprintf("%%S이(가) 마나를 %d 회복했다.", heal);
+	    else
+		healstring.sprintf("%%S <regain> %d mana.", heal);
 	    formatAndReport(healstring);
 	    gainMP(heal);
 	    break;
@@ -2033,7 +2322,10 @@ MOB::applyEffect(MOB *src, EFFECT_NAMES effect, ATTACKSTYLE_NAMES attackstyle)
 	{
 	    BUF		healstring;
 	    int		heal = def->amount.roll();
-	    healstring.sprintf("%%S <be> drained of %d mana.", heal);
+	    if (language_is_korean())
+		healstring.sprintf("%%S의 마나가 %d 줄었다.", heal);
+	    else
+		healstring.sprintf("%%S <be> drained of %d mana.", heal);
 	    formatAndReport(healstring);
 	    gainMP(-heal);
 	    break;
@@ -2046,7 +2338,10 @@ MOB::applyEffect(MOB *src, EFFECT_NAMES effect, ATTACKSTYLE_NAMES attackstyle)
 
 	    heal = MIN(heal, getMaxFood()-getFood());
 
-	    healstring.sprintf("%%S <gain> %d food.", heal);
+	    if (language_is_korean())
+		healstring.sprintf("%%S이(가) 포만도를 %d 얻었다.", heal);
+	    else
+		healstring.sprintf("%%S <gain> %d food.", heal);
 	    formatAndReport(healstring);
 	    gainFood(heal);
 	    break;
@@ -2058,7 +2353,10 @@ MOB::applyEffect(MOB *src, EFFECT_NAMES effect, ATTACKSTYLE_NAMES attackstyle)
 	    int		heal = def->amount.roll();
 	    heal = MIN(heal, getFood());
 
-	    healstring.sprintf("%%S <be> drained of %d food.", heal);
+	    if (language_is_korean())
+		healstring.sprintf("%%S의 포만도가 %d 줄었다.", heal);
+	    else
+		healstring.sprintf("%%S <be> drained of %d food.", heal);
 	    formatAndReport(healstring);
 	    eatFood(heal);
 	    break;
@@ -2678,7 +2976,12 @@ MOB::reportSquare(POS t, POS oldpos)
 	if (itemlist.entries())
 	{
 	    BUF		msg;
-	    if (isblind)
+	    if (language_is_korean())
+	    {
+		if (isblind)
+		    msg.strcpy("%S이(가) ");
+	    }
+	    else if (isblind)
 		msg.strcpy("%S <feel> ");
 	    else
 		msg.strcpy("%S <see> ");
@@ -2686,7 +2989,7 @@ MOB::reportSquare(POS t, POS oldpos)
 	    {
 		if (i)
 		{
-		    if (i == itemlist.entries()-1)
+		    if (!language_is_korean() && i == itemlist.entries()-1)
 			msg.strcat(" and ");
 		    else
 			msg.strcat(", ");
@@ -2695,7 +2998,10 @@ MOB::reportSquare(POS t, POS oldpos)
 		msg.strcat(itemlist(i)->getArticleName());
 	    }
 
-	    msg.strcat(".");
+	    if (language_is_korean())
+		msg.strcat(isblind ? "을(를) 느낀다." : "이(가) 보인다.");
+	    else
+		msg.strcat(".");
 	    formatAndReport(msg);
 	}
     }
@@ -3588,15 +3894,28 @@ MOB::updateEquippedPostPoly()
     {
 	if (droplist.isstring())
 	{
-	    // Yes, I care this much about the oxford comma!
-	    if (dropcomma)
-		droplist.strcat(", and ");
+	    if (language_is_korean())
+		droplist.strcat(", ");
 	    else
-		droplist.strcat(" and ");
+	    {
+		// Yes, I care this much about the oxford comma!
+		if (dropcomma)
+		    droplist.strcat(", and ");
+		else
+		    droplist.strcat(" and ");
+	    }
 	}
 	droplist.strcat(lastdrop);
-	droplist.prefix("%S <drop> ");
-	droplist.strcat(" as it is now too heavy.");
+	if (language_is_korean())
+	{
+	    droplist.prefix("%S이(가) ");
+	    droplist.strcat("을(를) 떨어뜨렸다. 이제 너무 무겁기 때문이다.");
+	}
+	else
+	{
+	    droplist.prefix("%S <drop> ");
+	    droplist.strcat(" as it is now too heavy.");
+	}
 	formatAndReport(droplist);
     }
 
@@ -4286,4 +4605,3 @@ MOB::buildPortalAtLocation(POS vpos, int portal) const
 
     return true;
 }
-

@@ -17,6 +17,7 @@
 #include "text.h"
 #include "item.h"
 #include "config.h"
+#include "language.h"
 
 // Disable wall sliding as sloppy motion only makes sense in tiled
 // environment.
@@ -2483,11 +2484,21 @@ MOB::actionFire(int dx, int dy)
 
     if (ammo != ITEM_NONE && !hasUnbrokenItem(ammo))
     {
-	BUF		msg, ammoname;
+	if (language_is_korean())
+	{
+	    // Keep the ammunition as a formatter argument so its generated
+	    // definition name can be translated independently of the sentence.
+	    formatAndReport("%S은(는) %o이(가) 다 떨어졌다!",
+		    ITEM::defn(ammo).name);
+	}
+	else
+	{
+	    BUF		msg, ammoname;
 
-	ammoname = gram_makeplural(ITEM::defn(ammo).name);
-	msg.sprintf("%%S <be> out of %s!", ammoname.buffer());
-	formatAndReport(msg);
+	    ammoname = gram_makeplural(ITEM::defn(ammo).name);
+	    msg.sprintf("%%S <be> out of %s!", ammoname.buffer());
+	    formatAndReport(msg);
+	}
 	return false;
     }
 
@@ -3177,9 +3188,23 @@ MOB::actionCast(SPELL_NAMES spell, int dx, int dy)
                 }
 
                 BUF             list;
-                list.strcat("%S <disintegrate> ");
-                list.strcat(ITEM::buildList(topurge));
-                list.strcat(".");
+                if (language_is_korean())
+                {
+                    list.strcat("%S은(는) ");
+                    for (int i = 0; i < topurge.entries(); i++)
+                    {
+                        if (i)
+                            list.strcat(", ");
+                        list.strcat(topurge(i)->getArticleName());
+                    }
+                    list.strcat("을(를) 분해했다.");
+                }
+                else
+                {
+                    list.strcat("%S <disintegrate> ");
+                    list.strcat(ITEM::buildList(topurge));
+                    list.strcat(".");
+                }
                 for (auto && item : topurge)
                 {
                     item->move(POS());
@@ -3949,5 +3974,4 @@ MOB::actionPortalFire(int dx, int dy, int portal)
 
     return false;
 }
-
 

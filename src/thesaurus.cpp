@@ -15,6 +15,7 @@
 #include "gamedef.h"
 #include "grammar.h"
 #include "mob.h"
+#include "language.h"
 #include <assert.h>
 
 void
@@ -36,6 +37,8 @@ thesaurus_expand(RANDSEQ &seq, MOB_NAMES mob)
 
     noun.strcpy(GAMEDEF::mobdef(mob)->name);
 
+    if (language_is_korean())
+	noun = language_text(noun);
     return noun;
 
     static const char *mobadj[] =
@@ -163,6 +166,8 @@ thesaurus_expand(RANDSEQ &seq, MATERIAL_NAMES material)
 	}
     }
 
+    if (language_is_korean())
+	mat = language_text(mat);
     return mat;
 }
 
@@ -336,7 +341,10 @@ thesaurus_expand(int seed, ITEM_NAMES item, MATERIAL_NAMES material, MATERIAL_NA
 
 	BUF		giltmat = thesaurus_expand(seq, gilt);
 
-	gilttext.sprintf(seq.string(giltname), giltmat.buffer());
+	if (language_is_korean())
+	    gilttext.sprintf("%s 장식", giltmat.buffer());
+	else
+	    gilttext.sprintf(seq.string(giltname), giltmat.buffer());
     }
 
     BUF		peerage;
@@ -360,6 +368,13 @@ thesaurus_expand(int seed, ITEM_NAMES item, MATERIAL_NAMES material, MATERIAL_NA
 	0
     };
     peerage.reference(seq.string(peername));
+
+    if (language_is_korean())
+    {
+	noun = language_text(noun);
+	qualia = language_text(qualia);
+	peerage = language_text(peerage);
+    }
 
     // Not everything has all properties.
     if (seq.chance(70))
@@ -593,6 +608,13 @@ thesaurus_expand(RANDSEQ &seq, ROOMTYPE_NAMES room)
     };
     BUF	qualia;
     qualia.reference(seq.string(qualianames));
+
+    if (language_is_korean())
+    {
+	state = language_text(state);
+	qualia = language_text(qualia);
+	basename = language_text(basename);
+    }
 
     if (seq.chance(15))
 	qualia.clear();

@@ -15,6 +15,7 @@
 
 #include "chooser.h"
 #include "gfxengine.h"
+#include "language.h"
 
 CHOOSER::CHOOSER()
 {
@@ -68,7 +69,8 @@ CHOOSER::clear()
 int
 CHOOSER::appendChoice(const char *choice, int percent)
 {
-    myW = MAX(MYstrlen(choice) + myIndent + myRightMargin, myW);
+    choice = language_text(choice);
+    myW = MAX(gfx_utf8width(choice) + myIndent + myRightMargin, myW);
     myChoices.append(MYstrdup(choice));
     myPercent.append(percent);
     myAttr.append(myTextAttr);
@@ -90,6 +92,8 @@ CHOOSER::setPrequel(const char *text)
     if (!text)
 	return;
 
+    text = language_text(text);
+
     BUF		line, buf;
 
     buf.strcpy(text);
@@ -102,9 +106,9 @@ CHOOSER::setPrequel(const char *text)
 	    line.reference("");
 	myPrequel.append(MYstrdup(line.buffer()));
 	if (myMaxW)
-	    myW = MAX(MAX(line.strlen() + myIndent + myRightMargin, myMaxW), myW);
+	    myW = MAX(MAX(gfx_utf8width(line.buffer()) + myIndent + myRightMargin, myMaxW), myW);
 	else
-	    myW = MAX(line.strlen() + myIndent + myRightMargin, myW);
+	    myW = MAX(gfx_utf8width(line.buffer()) + myIndent + myRightMargin, myW);
     }
 
     myH += myPrequel.entries();
@@ -216,25 +220,28 @@ CHOOSER::redraw() const
 	if (ay < myPrequel.entries())
 	{
 	    y = ay;
+	    const char *prequel = myPrequel(y);
+	    int prequelpos = 0;
 
 	    attr = myPrequelAttr;
 	    if (myPrequel(y))
-		clen = MYstrlen(myPrequel(y));
+		clen = gfx_utf8width(myPrequel(y));
 	    else
 		clen = 0;
 	    for (x = 0; x < width(); x++)
 	    {
+		unsigned int codepoint = ' ';
 		sx = x + xoff;
-		if (sx < 0 || sx >= SCR_WIDTH)
-		    continue;
 
 		// Indents...
-		if (x < myIndent)
-		    gfx_printchar(sx, sy, ' ', attr);
-		else if (x-myIndent < clen)
-		    gfx_printchar(sx, sy, myPrequel(y)[x-myIndent], attr);
-		else
-		    gfx_printchar(sx, sy, ' ', attr);
+		if (x >= myIndent && prequelpos < clen)
+		{
+		    codepoint = gfx_utf8next(&prequel);
+		    prequelpos++;
+		}
+		if (sx < 0 || sx >= SCR_WIDTH)
+		    continue;
+		gfx_printcodepoint(sx, sy, codepoint, attr);
 	    }
 	}
 	else
@@ -293,7 +300,9 @@ CHOOSER::redraw() const
 		continue;
 	    }
 
-	    clen = MYstrlen(myChoices(y));
+	    const char *choice = myChoices(y);
+	    int choicepos = 0;
+	    clen = gfx_utf8width(myChoices(y));
 	    perlen = 0;
 	    if (myPercent(y))
 	    {
@@ -301,9 +310,8 @@ CHOOSER::redraw() const
 	    }
 	    for (x = 0; x < width(); x++)
 	    {
+		unsigned int codepoint = ' ';
 		sx = x + xoff;
-		if (sx < 0 || sx >= SCR_WIDTH)
-		    continue;
 
 		attr = myAttr(y);
 		if (getChoice() == y)
@@ -317,12 +325,14 @@ CHOOSER::redraw() const
 		}
 
 		// Indents...
-		if (x < myIndent)
-		    gfx_printchar(sx, sy, ' ', attr);
-		else if (x-myIndent < clen)
-		    gfx_printchar(sx, sy, myChoices(y)[x-myIndent], attr);
-		else
-		    gfx_printchar(sx, sy, ' ', attr);
+		if (x >= myIndent && choicepos < clen)
+		{
+		    codepoint = gfx_utf8next(&choice);
+		    choicepos++;
+		}
+		if (sx < 0 || sx >= SCR_WIDTH)
+		    continue;
+		gfx_printcodepoint(sx, sy, codepoint, attr);
 	    }
 	}
     }
@@ -334,9 +344,9 @@ CHOOSER::redraw() const
 	    if (y + yoff < 0 || y + yoff >= SCR_HEIGHT)
 		continue;
 
-	    if (xoff-1 > 0 && xoff-1 < SCR_WIDTH)
+	    if (xoff-1 >= 0 && xoff-1 < SCR_WIDTH)
 		gfx_printchar(xoff-1, y + yoff, myBorderSym, myBorderAttr);
-	    if (xoff+myW > 0 && xoff+myW < SCR_WIDTH)
+	    if (xoff+myW >= 0 && xoff+myW < SCR_WIDTH)
 		gfx_printchar(xoff+myW, y + yoff, myBorderSym, myBorderAttr);
 	}
 	for (x = -1; x < myW+1; x++)
@@ -344,9 +354,9 @@ CHOOSER::redraw() const
 	    if (x + xoff < 0 || x + xoff >= SCR_WIDTH)
 		continue;
 
-	    if (yoff-1 > 0 && yoff-1 < SCR_HEIGHT)
+	    if (yoff-1 >= 0 && yoff-1 < SCR_HEIGHT)
 		gfx_printchar(x + xoff, yoff - 1, myBorderSym, myBorderAttr);
-	    if (yoff+height() > 0 && yoff+height() < SCR_WIDTH)
+	    if (yoff+height() >= 0 && yoff+height() < SCR_HEIGHT)
 		gfx_printchar(x + xoff, yoff+height(), myBorderSym, myBorderAttr);
 	}
     }

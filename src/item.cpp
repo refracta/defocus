@@ -25,6 +25,7 @@ using namespace std;
 #include "msg.h"
 #include "thesaurus.h"
 #include "level.h"
+#include "language.h"
 
 static ATOMIC_INT32 glbItemId;
 
@@ -524,7 +525,10 @@ ITEM::markMagicClassKnown(bool silent)
 	myMap->setItemIded(getDefinition(), true);
 	BUF		msgtext, newname;
 	newname = getSingleArticleName();
-	msgtext.sprintf("You discover that %s is %s.", origname.buffer(), newname.buffer());
+	if (language_is_korean())
+	    msgtext.sprintf("%s이(가) %s임을 알아냈다.", origname.buffer(), newname.buffer());
+	else
+	    msgtext.sprintf("You discover that %s is %s.", origname.buffer(), newname.buffer());
         if (!silent)
             msg_report(msgtext);
     }
@@ -548,6 +552,21 @@ ITEM::getSingleName() const
     BUF		buf, basename;
 
     basename = getRawName();
+    if (language_is_korean())
+    {
+	if (isSpellbook() && isMagicClassKnown())
+	    basename.sprintf("%s 마법서", language_text(GAMEDEF::spelldef(asSpell())->name));
+	else if (isScroll() && isMagicClassKnown())
+	    basename.strcpy(language_text(GAMEDEF::scrolldef(asScroll())->name));
+	else if (isWand() && isMagicClassKnown())
+	    basename.strcpy(language_text(GAMEDEF::wanddef(asWand())->name));
+	else if (isPotion() && isMagicClassKnown())
+	    basename.strcpy(language_text(GAMEDEF::potiondef(asPotion())->name));
+	else if (isRing() && isMagicClassKnown())
+	    basename.strcpy(language_text(GAMEDEF::ringdef(asRing())->name));
+	else
+	    basename = language_text(basename);
+    }
 
     if (mobType() != MOB_NONE)
     {
@@ -557,11 +576,16 @@ ITEM::getSingleName() const
 	//    mobname = "your";
 	if (!strcmp(mobname, "you"))
 	    mobname = glb_roledefs[GAMEDEF::mobdef(mobType())->role].name;
+	if (language_is_korean())
+	    mobname = language_text(mobname);
 
 	// Special case boiled eggs.
 	if (getDefinition() == ITEM_EGG_BOILED)
 	{
-	    buf.sprintf("boiled %s egg", mobname);
+	    if (language_is_korean())
+		buf.sprintf("삶은 %s 알", mobname);
+	    else
+		buf.sprintf("boiled %s egg", mobname);
 	}
 	else
 	{
@@ -571,8 +595,11 @@ ITEM::getSingleName() const
     }
     if (element() != ELEMENT_NONE)
     {
-	const char *elementname = GAMEDEF::elementdef(element())->name;
-	buf.sprintf("%s %s", basename.buffer(), elementname);
+	const char *elementname = language_text(GAMEDEF::elementdef(element())->name);
+	if (language_is_korean())
+	    buf.sprintf("%s(%s)", basename.buffer(), elementname);
+	else
+	    buf.sprintf("%s %s", basename.buffer(), elementname);
 	basename = buf;
     }
     if (defn().thesaurus)
@@ -583,14 +610,17 @@ ITEM::getSingleName() const
     {
 	if (material() != MATERIAL_NONE)
 	{
-	    const char *materialname = GAMEDEF::materialdef(material())->adjname;
+	    const char *materialname = language_text(GAMEDEF::materialdef(material())->adjname);
 	    buf.sprintf("%s %s", materialname, basename.buffer());
 	    basename = buf;
 	}
 	if (giltMaterial() != MATERIAL_NONE)
 	{
-	    const char *materialname = GAMEDEF::materialdef(giltMaterial())->name;
-	    buf.sprintf("%s-chased %s", materialname, basename.buffer());
+	    const char *materialname = language_text(GAMEDEF::materialdef(giltMaterial())->name);
+	    if (language_is_korean())
+		buf.sprintf("%s 장식 %s", materialname, basename.buffer());
+	    else
+		buf.sprintf("%s-chased %s", materialname, basename.buffer());
 	    basename = buf;
 	}
     }
@@ -615,7 +645,10 @@ ITEM::getSingleName() const
     if (isBroken())
     {
 	BUF		broken;
-	broken.sprintf("broken %s", buf.buffer());
+	if (language_is_korean())
+	    broken.sprintf("망가진 %s", buf.buffer());
+	else
+	    broken.sprintf("broken %s", buf.buffer());
 	buf.strcpy(broken);
     }
 
@@ -778,47 +811,65 @@ ITEM::getDetailedDescription() const
 
     if (getMeleeAttack() != ATTACK_NONE)
     {
-	buf.sprintf("You can %s with %s%s for %s %s damage.  ",
-		attackdefn().verb,
-		gram_getarticle(getName()),
-		getName().buffer(),
+	if (language_is_korean())
+	    buf.sprintf("%s(으)로 %s 공격을 하면 %s의 %s 피해를 줍니다.  ",
+		getName().buffer(), language_text(attackdefn().verb),
+		attackdefn().damage.format(getKnownBonus()).buffer(),
+		language_text(GAMEDEF::damageclassdef(attackdefn().damageclass)->name));
+	else
+	    buf.sprintf("You can %s with %s%s for %s %s damage.  ",
+		attackdefn().verb, gram_getarticle(getName()), getName().buffer(),
 		attackdefn().damage.format(getKnownBonus()).buffer(),
 		GAMEDEF::damageclassdef(attackdefn().damageclass)->name);
 	result.strcat(buf);
 
-	result.strcat(item_BuildChanceString(attackdefn().chancebonus+getKnownBonus()));
+	result.strcat(language_text(item_BuildChanceString(attackdefn().chancebonus+getKnownBonus())));
     }
     if (defn().throwable)
     {
-	result.strcat("You can throw this effectively.  ");
+	result.strcat(language_text("You can throw this effectively.  "));
     }
     if (isRanged())
     {
-	buf.sprintf("You can %s at a range %d with this for %s %s damage.  ",
-		rangedefn().verb,
-		getRangeRange(),
+	if (language_is_korean())
+	    buf.sprintf("사거리 %d에서 %s 공격을 하면 %s의 %s 피해를 줍니다.  ",
+		getRangeRange(), language_text(rangedefn().verb),
+		rangedefn().damage.format(getKnownBonus()).buffer(),
+		language_text(GAMEDEF::damageclassdef(rangedefn().damageclass)->name));
+	else
+	    buf.sprintf("You can %s at a range %d with this for %s %s damage.  ",
+		rangedefn().verb, getRangeRange(),
 		rangedefn().damage.format(getKnownBonus()).buffer(),
 		GAMEDEF::damageclassdef(rangedefn().damageclass)->name);
 	result.strcat(buf);
 	if (defn().ammo != ITEM_NONE)
 	{
-	    buf.sprintf("It uses %s for ammo.  ",
-		    GAMEDEF::itemdef(defn().ammo)->name);
+	    if (language_is_korean())
+		buf.sprintf("탄약으로 %s을(를) 사용합니다.  ",
+		    language_text(GAMEDEF::itemdef(defn().ammo)->name));
+	    else
+		buf.sprintf("It uses %s for ammo.  ", GAMEDEF::itemdef(defn().ammo)->name);
 	    result.strcat(buf);
 	}
-	result.strcat(item_BuildChanceString(rangedefn().chancebonus+getKnownBonus()));
+	result.strcat(language_text(item_BuildChanceString(rangedefn().chancebonus+getKnownBonus())));
     }
     if (result.isstring())
 	result.strcat("\n");
     if (isArmour())
     {
 	// We are careful to hide bonus here unless ided!
-	buf.sprintf("It provides %+d blunt rotection, "
-		    "%+d slash protection, "
-		    "%+d pierce protection, "
-		    "%+d splash protection, "
-		    "and "
-		    "%+d dodge bonus.\n",
+	if (language_is_korean())
+	    buf.sprintf("둔기 보호 %+d, 베기 보호 %+d, 찌르기 보호 %+d, "
+		    "여파 보호 %+d, 회피 보너스 %+d.\n",
+		    getBaseArmourClass(DAMAGECLASS_BLUNT) + getKnownBonus(),
+		    getBaseArmourClass(DAMAGECLASS_SLASH) + getKnownBonus(),
+		    getBaseArmourClass(DAMAGECLASS_PIERCE) + getKnownBonus(),
+		    getBaseArmourClass(DAMAGECLASS_SPLASH) + getKnownBonus(),
+		    getBaseArmourClass(DAMAGECLASS_DODGE) + getKnownBonus());
+	else
+	    buf.sprintf("It provides %+d blunt rotection, "
+		    "%+d slash protection, %+d pierce protection, "
+		    "%+d splash protection, and %+d dodge bonus.\n",
 		    getBaseArmourClass(DAMAGECLASS_BLUNT) + getKnownBonus(),
 		    getBaseArmourClass(DAMAGECLASS_SLASH) + getKnownBonus(),
 		    getBaseArmourClass(DAMAGECLASS_PIERCE) + getKnownBonus(),
@@ -842,19 +893,19 @@ ITEM::getDetailedDescription() const
 	if (GAMEDEF::ringdef(ring)->resist != ELEMENT_NONE)
 	{
 	    BUF		capelement;
-	    capelement = gram_capitalize(GAMEDEF::elementdef(GAMEDEF::ringdef(ring)->resist)->name);
+	    capelement = gram_capitalize(language_text(GAMEDEF::elementdef(GAMEDEF::ringdef(ring)->resist)->name));
 	    int		ramt = GAMEDEF::ringdef(ring)->resist_amt;
 	    ramt += getKnownBonus();
 	    if (ramt < 0)
-		buf.sprintf("%s Vulnerable: %d\n", capelement.buffer(), -ramt);
+		buf.sprintf(language_is_korean() ? "%s 취약: %d\n" : "%s Vulnerable: %d\n", capelement.buffer(), -ramt);
 	    else
-		buf.sprintf("%s Resist: %d\n", capelement.buffer(), ramt);
+		buf.sprintf(language_is_korean() ? "%s 저항: %d\n" : "%s Resist: %d\n", capelement.buffer(), ramt);
 	    result.strcat(buf);
 	}
 	if (GAMEDEF::ringdef(ring)->deflect != 0)
 	{
 	    int		amt = GAMEDEF::ringdef(ring)->deflect + getKnownBonus();
-	    buf.sprintf("Deflection: %d\n", amt);
+	    buf.sprintf(language_text("Deflection: %d\n"), amt);
 	    result.strcat(buf);
 	}
     }
@@ -891,7 +942,7 @@ ITEM::getLongDescription() const
     // Append the non-magic version
     if (isMagicClassKnown() && (isPotion() || isRing() || isSpellbook() || isScroll() || isWand()))
     {
-	descr.strcat("Base Type: ");
+	descr.strcat(language_text("Base Type: "));
 	detail = gram_capitalize(defn().name);
 	detail.append('\n');
 	descr.strcat(detail);

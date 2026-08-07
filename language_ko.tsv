@@ -1,0 +1,1507 @@
+# Defocus Korean UI catalogue.
+# Format: exact English source<TAB>Korean translation
+
+# Roles, strategies, condition labels, elements, and damage types.
+job	직업
+unemployed	무직자
+thief	도적
+wizard	마법사
+fighter	전사
+lemur	여우원숭이
+None	없음
+Charge!	돌격!
+Pincer	협공
+Line	일렬 진형
+Hold Center	중앙 사수
+Reserve	예비대
+Pair-up	짝짓기
+Flank	측면 공격
+You are now %s	이제 당신은 %s입니다
+at nominal health	정상 체력
+operational	정상 작동 중
+nominal	정상
+dead	사망
+destroyed	파괴됨
+at death's gate	죽음 직전
+barely held together	간신히 형태를 유지함
+death's gate	죽음 직전
+critically injured	치명상
+almost destroyed	거의 파괴됨
+severely injured	중상
+broken	고장남
+injured	부상
+greatly damaged	크게 손상됨
+bloodied	피투성이
+damaged	손상됨
+bruised	타박상
+lightly damaged	약간 손상됨
+scratched	찰과상
+chipped	이 나감
+at full health	체력 최대
+pristine condition	완벽한 상태
+unscratched	상처 없음
+peckish	출출함
+starving	굶주림
+very hungry	매우 배고픔
+hungry	배고픔
+full	배부름
+satiated	포만함
+at nominal mana	정상 마나
+empty	비어 있음
+weak charge	미약한 충전
+medium charge	보통 충전
+charged	충전됨
+at full mana	마나 최대
+unusual	특이함
+intangible	비물질
+tiny	극소형
+small	소형
+medium	중형
+large	대형
+giant	거대형
+ether	에테르
+disintegrate	분해하다
+none	없음
+enunciate	선언하다
+physical	물리
+hit	타격하다
+poison	독
+acid	산성
+dissolve	녹이다
+light	빛
+blind	실명시키다
+shock	전격
+zap	감전시키다
+fire	화염
+burn	불태우다
+ice	냉기
+freeze	얼리다
+misc	기타
+normal	일반
+piercing	관통
+blunt	둔기
+slashing	참격
+unavoidable	회피 불가
+splash	범위
+dodgeable	회피 가능
+
+# Rooms, help topics, options, and map legends.
+between rooms	방 사이
+a large room	큰 방
+a long north to south hallway	남북으로 긴 복도
+a long west to east hallway	동서로 긴 복도
+a short north to south hallway	남북으로 짧은 복도
+a short west to east hallway	동서로 짧은 복도
+an elbow extending north and east	북쪽과 동쪽으로 꺾인 복도
+an elbow extending south and east	남쪽과 동쪽으로 꺾인 복도
+an elbow extending north and west	북쪽과 서쪽으로 꺾인 복도
+an elbow extending south and west	남쪽과 서쪽으로 꺾인 복도
+a small room	작은 방
+room	방
+defocus	디포커스
+village	마을
+atrium	중정
+corridor	복도
+barracks	병영
+guardhouse	경비실
+throneroom	알현실
+vault	금고
+library	도서관
+kitchen	부엌
+dining room	식당
+pantry	식료품 저장실
+Defocus	디포커스
+Roguelikes	로그라이크
+Movement	이동
+Inventory	소지품
+Key Bindings	키 설정
+Repeat Welcome Message	환영 메시지 다시 보기
+Making of Defocus	Defocus 제작기
+Help	도움말
+Toggle Map Display	지도 표시 전환
+Speech Off	음성 끄기
+Speech Slow	느린 음성
+Speech Normal	보통 음성
+Speech Fast	빠른 음성
+Speech Very Fast	매우 빠른 음성
+Toggle Full Screen	전체 화면 전환
+Toggle Pop-Up Menus	팝업 메뉴 전환
+Toggle Verbose Messages	상세 메시지 전환
+Toggle Wall Sliding	벽 미끄러짐 전환
+Continue Playing	계속 플레이
+Quit and Save	저장하고 종료
+unknown	알 수 없음
+engraved monolith	글이 새겨진 거석
+large kobold statue	커다란 코볼트 석상
+glowing altar of the apocalypse	빛나는 종말의 제단
+broken altar of the apocalypse	부서진 종말의 제단
+wooden floor	나무 바닥
+carpet	양탄자
+rocky ground	바위투성이 땅
+floor	바닥
+wooden chair	나무 의자
+wooden table	나무 탁자
+downstairs	아래층 계단
+upstairs	위층 계단
+snow covered ground	눈 덮인 땅
+path	오솔길
+grass	풀밭
+dirt	흙
+exit portal	출구 차원문
+field	밭
+frost-killed field	서리에 죽은 밭
+cooking fire	취사용 불
+tunnel wall	굴 벽
+corridor wall	복도 벽
+wall of ice	얼음 벽
+wall	벽
+stucco wall	회반죽 벽
+maze wall	미로 벽
+cave wall	동굴 벽
+wooden wall	나무 벽
+portal	차원문
+orange portal	주황색 차원문
+blue portal	파란색 차원문
+mountain	산
+broken wall	부서진 벽
+closed door	닫힌 문
+opened door	열린 문
+broken door	부서진 문
+locked door	잠긴 문
+jammed door	걸린 문
+doorway	문간
+door	문
+icy mountain	얼어붙은 산
+snowed in pass	눈에 파묻힌 고갯길
+bridge	다리
+water	물
+bushes	덤불
+forest	숲
+leafless trees	잎이 떨어진 나무
+
+# Behaviour descriptions and attack vocabulary.
+brainless	무뇌
+They are known to wander aimlessly about.	목적 없이 떠돌아다니는 것으로 알려져 있습니다.
+Do Nothing	아무것도 하지 않음
+They stand still doing nothing all day.  Much like your brother John.	온종일 꼼짝 않고 아무것도 하지 않습니다. 당신의 형제 존과 아주 비슷합니다.
+Stay at Home	거처에 머무름
+They stay at their home and do not wander off.	거처를 떠나 돌아다니지 않습니다.
+Hang around Home	거처 주변 배회
+They keep near their home territory.	자신의 거처 가까이에서 움직입니다.
+Charge on Sight	발견 즉시 돌격
+They charge at any foes as soon as they see them.	적을 보는 즉시 돌격합니다.
+Attack with Friends	동료와 함께 공격
+They wait to form a pack before attacking.	무리를 이룰 때까지 기다렸다가 공격합니다.
+Move in Straight Lines	직선으로 이동
+They like to run straight and avoid turning.	방향을 꺾지 않고 곧장 달리기를 좋아합니다.
+Tracker	추적자
+They can track a foe across a trackless wasteland.	흔적 하나 없는 황무지에서도 적을 추적할 수 있습니다.
+Avoids Diagonals	대각선 회피
+They avoid taking any shortcuts.	지름길을 택하지 않습니다.
+Flanks	측면 공격
+They dance around to attack from the flanks.	주위를 맴돌다가 측면에서 공격합니다.
+Attacks from Afar	원거리 공격
+They keep their distance to attack from afar.	거리를 유지하며 멀리서 공격합니다.
+Runs Away	도주
+They flee any danger.	위험을 만나면 달아납니다.
+Hugs Walls	벽에 붙어 다님
+They keep close to walls.	벽 가까이에서 움직입니다.
+Peaceful	평화적
+They do not seek any battle.	싸움을 먼저 걸지 않습니다.
+Commits Genocide for Profit	이익을 위해 몰살
+They kill any and all, even if it nets them naught but a dirty rag.	더러운 누더기 하나밖에 얻지 못해도 모조리 죽입니다.
+Stumbles about Randomly	무작위로 비틀거림
+Stumbles about randomly, woe to those in their way.	제멋대로 비틀거리며, 앞길을 막는 자에게 화가 닥칩니다.
+Peacefully Inhabits Dungeons	던전에 평화롭게 거주
+They form the backbone of properly civilized dungeons.	제대로 문명화된 던전의 근간을 이룹니다.
+Always Same	항상 동일
+exactly	정확히
+Usually Similar	대체로 비슷함
+about	대략
+Widely Spread	폭넓게 분포
+a variable	변동하는
+Either BIG or small	크거나 작거나
+a highly variable	크게 변동하는
+attack	공격하다
+cloud of daggers appears	단검 구름이 나타난다
+kick	걷어차다
+feet	발
+bash	후려치다
+broken weapon	부서진 무기
+unnamed	이름 없음
+%S <shoot>.	%S이(가) <shoot>.
+program error	프로그램 오류
+punch	주먹으로 치다
+fists	주먹
+you	당신
+bite	물어뜯다
+teeth	이빨
+rat	쥐
+bat	박쥐
+vampire bat	흡혈박쥐
+radulae	치설
+slug	민달팽이
+slime	점액
+acid slug	산성 민달팽이
+pierce	꿰뚫다
+horn	뿔
+death slug	죽음의 민달팽이
+purple worm	보라색 벌레
+smash	부수다
+arm	팔
+tridude	삼각인
+%S <cast> fire bolt.	%S이(가) 화염 화살을 <cast>.
+imp	임프
+claw	할퀴다
+claws	발톱
+%S <cast> ice bolt.	%S이(가) 냉기 화살을 <cast>.
+devil	데빌
+dog	개
+wolf	늑대
+frost breath	서리 숨결
+%S <breathe> frost.	%S이(가) 서리를 <breathe>.
+ice wolf	얼음 늑대
+cultist	광신도
+guard	경비병
+archer	궁수
+assassin	암살자
+skeleton	해골
+nails	손톱
+zombie	좀비
+frightening aspect	무시무시한 형상
+ghost	유령
+scratch	긁다
+kobold	코볼트
+kobold thief	코볼트 도적
+orc	오크
+slash	베다
+troll	트롤
+fangs	송곳니
+vampire	흡혈귀
+crush	으스러뜨리다
+boulder	바윗덩이
+ice breath	얼음 숨결
+%S <breathe> ice.	%S이(가) 얼음을 <breathe>.
+white dragon	백룡
+tail	꼬리
+acid breath	산성 숨결
+cloud of acid condenses	산성 구름이 응결한다
+%S <breathe> a cloud of acid.	%S이(가) 산성 구름을 <breathe>.
+black dragon	흑룡
+lightning breath	번개 숨결
+%S <breathe> lightning.	%S이(가) 번개를 <breathe>.
+blue dragon	청룡
+fire breath	화염 숨결
+ball of fire explodes	화염구가 폭발한다
+%S <breathe> fire.	%S이(가) 불길을 <breathe>.
+red dragon	적룡
+green dragon	녹룡
+electric aura	전기 오라
+grid bug	그리드 벌레
+spiderling	새끼 거미
+cave spider	동굴 거미
+mandibles	큰턱
+fire ant	불개미
+giant spider	거대 거미
+lightning	번개
+%S <zap> lightning bolt.	%S이(가) 번개 화살로 <zap>.
+Beezlbub	비즐버브
+
+# Item classes, equipment, food, valuables, and conditions.
+body	몸
+no class	분류 없음
+miscellaneous	잡동사니
+weapon	무기
+ammo	탄약
+wand	완드
+tool	도구
+armour	방어구
+potion	물약
+scroll	두루마리
+spellbook	주문서
+ring	반지
+food	음식
+furniture	가구
+treasure	보물
+Programming Error	프로그램 오류
+dagger	단검
+stab	찌르다
+shortsword	소검
+longsword	장검
+great axe	대형 도끼
+greataxe	대형 도끼
+club	곤봉
+mace	철퇴
+warhammer	전투 망치
+spear	창
+arrow	화살
+rock	돌멩이
+bow	활
+%S <shoot> %O.	%S이(가) %O을(를) <shoot>.
+sling	투석
+%S <sling> %O.	%S이(가) %O을(를) <sling>.
+robes	로브
+leather jacket	가죽 재킷
+studded leather jacket	징 박힌 가죽 재킷
+ringmail	고리 갑옷
+chainmail	사슬 갑옷
+scalemail	미늘 갑옷
+plate mail	판금 갑옷
+fullplate	전신 판금 갑옷
+pick axe	곡괭이
+lockpick	자물쇠 따개
+writing set	필기 도구
+chunk of meat	고깃덩이
+cooked chunk of meat	익힌 고깃덩이
+apple	사과
+biscuit	비스킷
+egg	알
+boiled egg	삶은 알
+mushroom	버섯
+sausages	소시지
+ration	비상식량
+chair	의자
+table	탁자
+shelf	선반
+bed	침대
+statue	석상
+heart of Baezl'bub	베이즐버브의 심장
+Midas Wand	미다스 완드
+Orb of Knowledge	지식의 구슬
+Cloak of Steel	강철 망토
+corpse	시체
+gold coin	금화
+emerald	에메랄드
+sapphire	사파이어
+diamond	다이아몬드
+amethyst	자수정
+topaz	토파즈
+running	달리는 중
+hasted	가속됨
+%S <be> sped up!	%S의 움직임이 빨라 <be>!
+%S <slow> down!	%S이(가) <slow>!
+blinded	실명
+%S <be> blinded!	%S이(가) 실명 <be>!
+%S can see!	%S이(가) 다시 볼 수 있습니다!
+polymorphed	변신
+The light forms the shape of %S0!	빛이 %S0의 형상을 이룹니다!
+%S <revert> to %r original shape!	%S이(가) %r 본래 모습으로 <revert>!
+choking	질식
+%S <be> choking!	%S이(가) 질식 중 <be>!
+%S can breathe!	%S이(가) 다시 숨을 쉴 수 있습니다!
+enraged	격노
+%S <be> enraged!	%S이(가) 격노 상태 <be>!
+%S <calm> down.	%S이(가) <calm>.
+poisoned	중독
+%S <be> poisoned!	%S이(가) 중독 <be>!
+%S <be> cured.	%S이(가) 치료 <be>.
+regenerate	재생
+%S <heal> at a rapid rate!	%S이(가) 빠르게 <heal>!
+%S <stop> healing quickly.	%S이(가) 빠른 회복을 <stop>.
+resistant to	저항
+%S <resist> %E!	%S이(가) %E에 <resist>!
+%S no longer <resist> %E.	%S이(가) 더는 %E에 <resist> 않다.
+vulnerable to	취약
+%S <be> vulnerable to %E!	%S이(가) %E에 취약하게 <be>!
+%S <be> no longer vulnerable to %E.	%S이(가) 더는 %E에 취약하지 않게 <be>.
+sick	병듦
+%S <fall> sick.	%S이(가) 병에 <fall>.
+%S <get> well.	%S이(가) 건강을 <get>.
+slow	둔화
+%r muscles slow.	%r 근육이 느려집니다.
+%S <regain> normal movement.	%S이(가) 정상 움직임을 <regain>.
+invulnerable	무적
+%S <become> invulnerable.	%S이(가) 무적 상태로 <become>.
+%S <feel> vulnerable.	%S이(가) 다시 취약함을 <feel>.
+asleep	수면
+%S <fall> asleep.	%S이(가) 잠에 <fall>.
+%S <wake> up.	%S이(가) <wake>.
+
+# Scrolls, wands, spells, rings, unidentified appearances, potions, materials, and traps.
+blank	비우다
+fire scroll	화염 두루마리
+identify scroll	감정 두루마리
+teleport scroll	순간이동 두루마리
+enchant weapon scroll	무기 강화 두루마리
+enchant armour scroll	방어구 강화 두루마리
+magic mapping scroll	마법 지도 두루마리
+summoning scroll	소환 두루마리
+wand of dreaming	꿈의 완드
+plain wand	평범한 완드
+wand of nothing	무효의 완드
+wand of restoration	복원의 완드
+wand of teleport	순간이동 완드
+wand of fire	화염 완드
+wand of opening	개방의 완드
+wand of digging	굴착의 완드
+wand of polymorph	변신의 완드
+burst of magic appears	마법의 폭발이 나타난다
+~~~	~~~
+Does nothing.	아무 효과도 없습니다.
+Magic Missile	마법 화살
+strike	명중시키다
+Sends a magical missile at a foe.	적에게 마법 화살을 날립니다.
+Teleport	순간이동
+warp	뒤틀다
+A spatial warp that scatters targets to the winds.	공간을 뒤틀어 대상을 사방으로 흩뜨립니다.
+Tidal Wave	해일
+drown	물에 휩쓸다
+A powerful wave of water that flows forth.	강력한 물결을 전방으로 내보냅니다.
+wave of water flows	거센 물결이 흐른다
+Force Bolt	충격 화살
+A strong bolt of force that knocks people back.	강력한 힘의 화살로 대상을 밀쳐냅니다.
+Ice Wall	얼음 벽
+creates	생성하다
+Creates a wall of ice.	얼음 벽을 생성합니다.
+Disintegrate	분해
+Sovereign acid from the plane of acid dissolves everything.	산성 차원의 지고한 산이 모든 것을 녹입니다.
+Colour Spray	색채 분사
+dazzle	현혹시키다
+A coruscating spray of elemental colour.	눈부신 원소의 색채를 분사합니다.
+sphere of dazzling colours burst forth	눈부신 색채의 구체가 터져 나온다
+Cure	치유
+cure	치유하다
+Cures poison.	독을 치료합니다.
+Sleep	수면
+Soporific rays lull creatures to sleep.	최면 광선으로 생물을 잠재웁니다.
+ring of soporific rays originate	최면 광선의 고리가 퍼져 나간다
+Lightning	번개
+Sends a bolt of lightning through one's foes.	번개 줄기로 적들을 관통합니다.
+Shock	전기 충격
+ring of sparks strikes	불꽃의 고리가 덮친다
+A burst of high voltage energy zaps those too close.	고압 에너지가 가까운 대상을 감전시킵니다.
+Poison Cloud	독구름
+poisonous cloud appears	독성 구름이 나타난다
+Creates a cloud of noxious poison.	유독한 독구름을 생성합니다.
+Fireball	화염구
+Sends a fireball to explode on your foes.	적에게 날아가 폭발하는 화염구를 발사합니다.
+plain ring	평범한 반지
+ring of acid resist	산성 저항 반지
+ring of ice resist	냉기 저항 반지
+ring of fire resist	화염 저항 반지
+ring of poison resist	독 저항 반지
+ring of shock resist	전격 저항 반지
+ruby ring	루비 반지
+sapphire ring	사파이어 반지
+gold ring	금반지
+amethyst ring	자수정 반지
+diamond ring	다이아몬드 반지
+blank scroll	빈 두루마리
+scroll labelled [XYZZY]	[XYZZY]라고 적힌 두루마리
+scroll labelled FOOBAR	FOOBAR라고 적힌 두루마리
+scroll labelled HELLO WORLD	HELLO WORLD라고 적힌 두루마리
+scroll labelled ABRACADABRA	ABRACADABRA라고 적힌 두루마리
+scroll labelled PLUGH	PLUGH라고 적힌 두루마리
+scroll labelled XYLOTOMOUS	XYLOTOMOUS라고 적힌 두루마리
+scroll labelled READ ME	READ ME라고 적힌 두루마리
+marble wand	대리석 완드
+stone wand	돌 완드
+steel wand	강철 완드
+glass wand	유리 완드
+amethyst wand	자수정 완드
+jade wand	비취 완드
+sapphire wand	사파이어 완드
+blank book	빈 책
+red book	빨간 책
+green tome	초록색 고서
+orange tome	주황색 고서
+yellow grimoire	노란 마도서
+white book	하얀 책
+glowing grimoire	빛나는 마도서
+metalbound book	금속 장정 책
+monochrome monograph	단색 논문집
+book of pugnacious polemics	호전적 논쟁의 책
+blue book	파란 책
+leather bound book	가죽 장정 책
+blood-stained book	피 묻은 책
+gilded book	금박 책
+red potion	빨간 물약
+yellow potion	노란 물약
+orange potion	주황색 물약
+green potion	초록색 물약
+blue potion	파란 물약
+purple potion	보라색 물약
+white potion	하얀 물약
+glowing potion	빛나는 물약
+cyan potion	청록색 물약
+pink potion	분홍색 물약
+bottle of water	물병
+potion of speed	가속 물약
+healing potion	치유 물약
+greater healing potion	상급 치유 물약
+vial of acid vulnerability	산성 취약 약병
+oil of acid resistance	산성 저항 기름
+bottle of acid	산성 용액 병
+poison potion	독 물약
+cure potion	해독 물약
+sleeping potion	수면 물약
+plogiston	플로지스톤
+wood	나무
+wooden	나무
+stone	돌
+iron	철
+silver	은
+gold	금
+unknown trap	알 수 없는 함정
+flash trap	섬광 함정
+poison gas trap	독가스 함정
+sleeping gas trap	수면 가스 함정
+tripwire trap	줄 함정
+poison dart trap	독침 함정
+dart trap	다트 함정
+fire trap	화염 함정
+
+# Korean forms inserted for <verb> tokens in formatted messages.
+appear	나타나다
+be	되다
+become	되다
+block	막다
+break	부수다
+breathe	내뿜다
+bump	부딪히다
+bury	파묻다
+butcher	도축하다
+calm	진정하다
+can	할 수 있다
+cast	시전하다
+channel	통하게 하다
+chat	이야기하다
+choke	질식하다
+climb	오르내리다
+close	닫다
+create	만들다
+curse	저주하다
+decide	결정하다
+destroy	파괴하다
+dig	파다
+discard	버리다
+discover	알아차리다
+do	하다
+draw	그리다
+drop	떨어뜨리다
+eat	먹다
+emerge	나오다
+end	끝내다
+enter	들어가다
+escape	빠져나가다
+fail	실패하다
+fall	빠지다
+feel	느끼다
+fiddle	뒤적이다
+find	깨닫다
+flee	달아나다
+fuse	융합하다
+gain	얻다
+get	되다
+glow	빛나다
+grasp	이해하다
+grow	점점 변하다
+hatch	부화하다
+have	가지고 있다
+heal	회복하다
+ignore	무시하다
+kill	죽이다
+lack	없다
+lay	낳다
+leap	도약하다
+meditate	명상하다
+mend	수선하다
+mispronounce	잘못 발음하다
+miss	빗맞히다
+open	열다
+overload	과부하되다
+peer	들여다보다
+pick	따다
+pop	불쑥 나타나다
+purge	지우다
+put	놓다
+quaff	들이켜다
+read	읽다
+ready	준비하다
+realize	깨닫다
+recoil	움츠러들다
+refresh	되살리다
+regain	되찾다
+relearn	다시 익히다
+remove	벗다
+replaces	대신 줍다
+reproduce	번식하다
+resist	저항하다
+rest	쉬다
+return	돌아오다
+reveal	드러내다
+revert	돌아가다
+rise	일어나다
+search	수색하다
+shake	흔들리다
+shatter	산산이 부서지다
+shoot	쏘다
+shout	외치다
+shudder	떨리다
+snore	코를 골다
+steal	훔치다
+stop	멈추다
+summon	소환하다
+swallow	삼키다
+swing	휘두르다
+take	벗다
+talk	말을 걸다
+teleport	순간이동하다
+throw	던지다
+transform	변하다
+trigger	작동시키다
+unwield	손에서 놓다
+use	사용하다
+vanish	사라지다
+wait	기다리다
+wake	깨어나다
+wave	휘두르다
+wield	손에 들다
+wish	바라다
+write	쓰다
+yell	고함치다
+
+# Core action messages and combat templates.
+%S %v %O.	%S이(가) %O을(를) %v.
+%S <miss> %O.	%S이(가) %O을(를) <miss>.
+%S <stop> meditating.	%S이(가) 명상을 <stop>.
+This location is not tranquil enough to support meditation.	이곳은 명상하기에 충분히 고요하지 않습니다.
+%S <close> %r eyes and meditate.	%S이(가) %r 눈을 <close> 명상합니다.
+%S <be> hidden by a bright violet light.	밝은 보랏빛이 %S을(를) 감추게 <be>.
+%S <emerge> from the light.	%S이(가) 빛 속에서 <emerge>.
+%S <be> covered with amber light.	호박색 빛이 %S을(를) 뒤덮게 <be>.
+%S <vanish> with a pop.	%S이(가) 펑 소리와 함께 <vanish>.
+%S <pop> into existence.	%S이(가) 펑 소리와 함께 <pop>.
+%S cannot lay eggs.	%S은(는) 알을 낳을 수 없습니다.
+%S <lay> an egg.	%S이(가) 알을 <lay>.
+%S <search>.	%S이(가) <search>.
+%S <drop> %O.	%S이(가) %O을(를) <drop>.
+%S cannot drop wielded items.	%S은(는) 손에 든 물건을 버릴 수 없습니다.
+%S cannot drop worn items.	%S은(는) 착용한 물건을 버릴 수 없습니다.
+%S cannot drop readied items.	%S은(는) 준비한 물건을 버릴 수 없습니다.
+%S cannot drop items inside %O.	%S은(는) %O 안의 물건을 버릴 수 없습니다.
+%S <drop> nothing.	%S이(가) 아무것도 <drop> 않다.
+%S <fiddle> with %r backpack.	%S이(가) %r 배낭을 <fiddle>.
+%S cannot drink %O.	%S은(는) %O을(를) 마실 수 없습니다.
+*quaff*	*꿀꺽*
+%S <quaff> %O.	%S이(가) %O을(를) <quaff>.
+Nothing happens.	아무 일도 일어나지 않습니다.
+%S <be> blind so cannot read.	%S은(는) 눈이 멀어 읽을 수 없는 상태가 <be>.
+%S <do> not know how to read.	%S은(는) 읽는 법을 알지 못 <do>.
+*studies*	*공부한다*
+%S <read> %O.	%S이(가) %O을(를) <read>.
+%S <refresh> %r memory.	%S이(가) %r 기억을 <refresh>.
+%S must forget a spell first.	%S은(는) 먼저 주문 하나를 잊어야 합니다.
+%S <gain> understanding of %o.	%S이(가) %o을(를) 이해하게 <gain>.
+%S almost <grasp> the runes.	%S이(가) 룬을 거의 <grasp>.
+%S <find> the runes challenging.	%S이(가) 룬이 어렵다는 것을 <find>.
+%S <be> confounded by the runes.	%S이(가) 룬 때문에 혼란스럽게 <be>.
+%S cannot make any sense of the runes.	%S은(는) 룬을 전혀 이해할 수 없습니다.
+%S <find> the runes impenetrable.	%S이(가) 룬을 도저히 해독할 수 없음을 <find>.
+*read*	*읽는다*
+%S <mispronounce> the magic runes!	%S이(가) 마법 룬을 <mispronounce>!
+column of fire erupts	불기둥이 솟구친다
+%S <gain> understanding of %r possessions.	%S이(가) %r 소지품에 관한 지식을 <gain>.
+%S <teleport>.	%S이(가) <teleport>.
+A map forms in %r mind.	%r 머릿속에 지도가 그려집니다.
+%S <summon> %O to %r side.	%S이(가) %O을(를) %r 곁으로 <summon>.
+The air shudders.	공기가 떨립니다.
+%S <see> no writing on %O.	%S이(가) %O에서 아무 글도 <see> 못하다.
+%S <have> nothing to throw.	%S은(는) 던질 것이 아무것도 없게 <have>.
+%S <do> not have enough room inside here.	%S은(는) 이 안에서 움직일 공간이 충분하지 않게 <do>.
+%S cannot throw what %S <be> wearing.	%S은(는) %S이(가) 착용 중 <be> 것을 던질 수 없습니다.
+%S <throw> %O.	%S이(가) %O을(를) <throw>.
+spray of liquid bursts	액체가 사방으로 튄다
+*splat*	*철퍽*
+%S <throw> %O, but it fails to activate.  Perhaps it must be farther from the village.	%S이(가) %O을(를) <throw>, 작동하지 않습니다. 마을에서 더 멀리 떨어져야 할지도 모릅니다.
+%S cannot use %O.	%S은(는) %O을(를) 사용할 수 없습니다.
+*pick*	*딸깍*
+%S <pick> the door locked.	%S이(가) 문을 잠그는 데 <pick>.
+%S <fail> to lock the door.	%S이(가) 문을 잠그는 데 <fail>.
+This is not the lock picking lawyer.  There is no point picking an open door.	여기는 자물쇠 따기 변호사 채널이 아닙니다. 열린 문을 딸 필요는 없습니다.
+The door is broken beyond picking.	문이 너무 망가져 자물쇠를 딸 수 없습니다.
+There is no door to pick there.	그곳에는 자물쇠를 딸 문이 없습니다.
+%S <discover> the door is jammed!	%S이(가) 문이 걸렸음을 <discover>!
+%S cannot pick a jammed door.	%S은(는) 걸린 문의 자물쇠를 딸 수 없습니다.
+%S <discover> the door is locked!	%S이(가) 문이 잠겼음을 <discover>!
+%S <pick> the door unlocked.	%S이(가) 문의 자물쇠를 따는 데 <pick>.
+%S <fail> to unlock the door.	%S이(가) 문을 여는 데 <fail>.
+%S <peer> into the orb...	%S이(가) 구슬 안을 <peer>...
+%S <wave> the wand in the air.  Perhaps fortunately, the air does not become gold..	%S이(가) 허공에 완드를 <wave>. 다행인지 공기가 금으로 변하지는 않습니다..
+%S cannot point the wand at itself.	%S은(는) 자신에게 완드를 겨눌 수 없습니다.
+%S <transform> %O into gold.	%S이(가) %O을(를) 금으로 <transform>.
+%S <butcher> %O into chunks of meat.	%S이(가) %O을(를) 고깃덩이로 <butcher>.
+%S <swing> at %O.	%S이(가) %O을(를) 향해 <swing>.
+%S <swing> %r %O wildly.	%S이(가) %r %O을(를) 마구 <swing>.
+*dig*	*퍽퍽*
+%S <dig> a hole.	%S이(가) 구멍을 <dig>.
+%S <fail> to break through.	%S이(가) 뚫는 데 <fail>.
+*bash*	*쾅*
+%S <swing> at %O, breaking it.	%S이(가) %O을(를) 향해 <swing> 부숩니다.
+With the destruction of the altar the apocalypse is averted!	제단이 파괴되어 종말을 막았습니다!
+%S <swing> at %O to no effect.	%S이(가) %O을(를) 향해 <swing>, 아무 효과도 없습니다.
+%S cannot write.	%S은(는) 글을 쓸 수 없습니다.
+%S <draw> nine perpendicular red lines in the air.	%S이(가) 허공에 수직으로 교차하는 붉은 선 아홉 개를 <draw>.
+*write*	*사각사각*
+%S <channel> distant planes and <write> whatever flows through the connection.	%S이(가) 먼 차원과 길을 <channel> 연결을 타고 흐르는 것을 그대로 <write>.
+%S <write> %O.	%S이(가) %O을(를) <write>.
+%S <blank> %r mind and fill the page with the visions that occur..	%S이(가) %r 마음을 <blank> 떠오르는 환상으로 종이를 채웁니다..
+%S <zap> %O1.	%S이(가) %O1을(를) <zap>.
+ray of fire	화염 광선
+%r stomach rubmles.	%r 배에서 꼬르륵 소리가 납니다.
+%S <dig> a hole through %O.	%S이(가) %O을(를) 관통하는 구멍을 <dig>.
+There is no room to escape there!	그곳으로 빠져나갈 공간이 없습니다!
+%S <escape> through the hole.	%S이(가) 구멍으로 <escape>.
+ray of digging	굴착 광선
+%S <feel> more receptive to new ideas.	%S이(가) 새로운 생각을 더 잘 받아들일 수 있다고 <feel>.
+%S <see> light as the jaws open.	턱이 벌어지자 %S이(가) 빛을 <see>.
+There is no room to escape!	빠져나갈 공간이 없습니다!
+%S <be> spat out.	%S이(가) 밖으로 뱉어지게 <be>.
+The door opens.	문이 열립니다.
+A secret door opens!	비밀 문이 열립니다!
+%r %o breaks.	%r %o이(가) 부서집니다.
+%S cannot figure out how to use %O on that.	%S은(는) 거기에 %O을(를) 어떻게 써야 할지 모르겠습니다.
+%S cannot figure out how to use %O there.	%S은(는) 그곳에서 %O을(를) 어떻게 써야 할지 모르겠습니다.
+%S cannot eat %O.	%S은(는) %O을(를) 먹을 수 없습니다.
+%S <feel> it would be unwise to eat %O.	%S이(가) %O을(를) 먹는 건 현명하지 않다고 <feel>.
+%S <be> too full to eat any more.	%S이(가) 너무 배불러 더 먹을 수 없는 상태가 <be>.
+%S <eat> %O off the ground.	%S이(가) 땅에 있는 %O을(를) <eat>.
+%S <eat> %O.	%S이(가) %O을(를) <eat>.
+%S <destroy> %O.	%S이(가) %O을(를) <destroy>.
+%S <break> %O.	%S이(가) %O을(를) <break>.
+*snap*	*뚝*
+%S must <unwield> %O before wearing it.	%S은(는) 착용하기 전에 %O을(를) <unwield> 해야 합니다.
+%S cannot equip anything.	%S은(는) 아무것도 장비할 수 없습니다.
+%S would find %O too constraining.	%S에게 %O은(는) 너무 갑갑할 것입니다.
+%S <take> off %O.	%S이(가) %O을(를) <take>.
+%S <put> on %O.	%S이(가) %O을(를) 착용해 <put>.
+%S cannot wear %O.	%S은(는) %O을(를) 착용할 수 없습니다.
+%S <be> not trained with %O.	%S이(가) %O에 숙련되지 않은 상태가 <be>.
+%S must <unwield> %O before readying it.	%S은(는) 준비하기 전에 %O을(를) <unwield> 해야 합니다.
+%S <put> away %O.	%S이(가) %O을(를) 치워 <put>.
+%S <ready> %O for firing.	%S이(가) 발사할 %O을(를) <ready>.
+%S cannot ready %O for ranged combat.	%S은(는) %O을(를) 원거리 전투용으로 준비할 수 없습니다.
+%S must <remove> %O before wielding.	%S은(는) 손에 들기 전에 %O을(를) <remove> 해야 합니다.
+%S cannot wield anything.	%S은(는) 아무것도 손에 들 수 없습니다.
+%S <unwield> %O.	%S이(가) %O을(를) <unwield>.
+%S <wield> %O.	%S이(가) %O을(를) <wield>.
+I KNOW NOT WHAT I'M DOING!	내가 무슨 짓을 하는지도 모르겠어!
+Killer!	살인자!
+Murderer!	사람 죽인다!
+%S <yell>: "%o"	%S이(가) <yell>: "%o"
+%S <shout>: "%o"	%S이(가) <shout>: "%o"
+%S <curse>: "%o"	%S이(가) <curse>: "%o"
+You hold your breath until you fall unconscious.  Blearily, you wake up.	숨을 참다가 정신을 잃습니다. 몽롱한 상태로 다시 깨어납니다.
+You bash your head against the ground.  Sanity barely intervenes.	머리를 바닥에 찧습니다. 마지막 이성이 간신히 말립니다.
+It is claimed it is physically impossible to swallow your tongue.  You give it a good try, but fail.	혀를 삼키는 것은 물리적으로 불가능하다고 합니다. 열심히 시도하지만 실패합니다.
+Your fingernails seem not quite enough to open your cartoid artery.	손톱만으로는 경동맥을 가르기에 조금 부족해 보입니다.
+Only after casting the sphere of death spell do you recall it isn't a ranged spell.  Thankfully you got some of the words wrong, and it doesn't hit you fully.	죽음의 구체 주문을 외우고서야 원거리 주문이 아니었다는 사실이 떠오릅니다. 다행히 주문을 조금 틀려서 직격은 피했습니다.
+You close your eyes and empty your mind.  You commend all but a spark to the void.	눈을 감고 마음을 비웁니다. 불씨 하나만 남기고 모든 것을 공허에 맡깁니다.
+You curse the gods for your situation.  They decide to give you a quick reminder of why they deserve respect.	이 처지를 두고 신들을 저주합니다. 신들은 왜 존경받아야 하는지 짤막히 일깨워 주기로 합니다.
+Through intense concentration, you manage to stop the beating of your heart!  You die.	극도의 집중 끝에 심장 박동을 멈추는 데 성공합니다! 죽었습니다.
+You hold your breath until you fall unconscious.  You don't wake up.	정신을 잃을 때까지 숨을 참습니다. 다시 깨어나지 못합니다.
+You bash your head against the ground.  Until you can't.	더는 할 수 없을 때까지 머리를 바닥에 찧습니다.
+It is claimed it is physically impossible to swallow your tongue.  You manage to prove them wrong.  You choke to death.	혀를 삼키는 것은 물리적으로 불가능하다고 합니다. 그 말이 틀렸음을 증명하고 질식해 죽습니다.
+It takes a while, but your fingernails can suffice to open your cartoid artery.  You die.	시간은 좀 걸렸지만 손톱으로 경동맥을 가르는 데 성공합니다. 죽었습니다.
+Only after casting the sphere of death spell do you recall it isn't a ranged spell.	죽음의 구체 주문을 외우고서야 원거리 주문이 아니었다는 사실이 떠오릅니다.
+You close your eyes and empty your mind.  You succeed.  You are dead.	눈을 감고 마음을 비웁니다. 성공했습니다. 죽었습니다.
+You curse the gods for your situation.  They hear, and are not impressed.  You are killed by divine wrath.	이 처지를 두고 신들을 저주합니다. 신들은 듣고도 감탄하지 않습니다. 천벌을 받아 죽습니다.
+You wrap your hands to opposite sides of your head.  A quick jerk, a snap, and your neck is broken.	두 손으로 머리 양쪽을 감쌉니다. 빠르게 비틀자 뚝 소리와 함께 목이 부러집니다.
+%S <escape> the %o!	%S이(가) %o에서 <escape>!
+Labyrinth	미궁
+%S <see> no point leaving while the apocalpytic countdown continues!	%S이(가) 종말의 초읽기가 계속되는 동안 떠날 이유가 없다고 <see>!
+%S <climb> down...	%S이(가) 아래로 <climb>...
+%S <climb> down.	%S이(가) 아래로 <climb>.
+%S <recoil> from the bright sun.	%S이(가) 눈부신 햇빛에 <recoil>.
+%S <climb> up...	%S이(가) 위로 <climb>...
+%S <climb> up.	%S이(가) 위로 <climb>.
+%S <see> nothing to climb here.	%S이(가) 이곳에는 오를 것이 없다고 <see>.
+%S <talk> to %O!	%S이(가) %O에게 <talk>!
+%S <chat> with %O.	%S이(가) %O과(와) <chat>.
+%S <swing> at empty air!	%S이(가) 허공을 향해 <swing>!
+%S <swallow> %O whole.	%S이(가) %O을(를) 통째로 <swallow>.
+%S <steal> %O.	%S이(가) %O을(를) <steal>.
+*yoink*	*휙*
+%S <lack> a ranged attack!	%S에게 원거리 공격이 <lack>!
+%%S <be> out of %s!	%%S에게 %s이(가) 바닥난 상태가 <be>!
+%S <decide> not to aim at %O.	%S이(가) %O을(를) 겨누지 않기로 <decide>.
+%S <be> out of %o.	%S에게 %o이(가) 바닥난 상태가 <be>.
+%S <wish> opening the jaws of this beast were so easy.	%S이(가) 이 짐승의 턱도 그렇게 쉽게 열리기를 <wish>.
+%S <smash> the ice wall.	%S이(가) 얼음 벽을 <smash>.
+%S <smash> the door.	%S이(가) 문을 <smash>.
+The door is already open.	문은 이미 열려 있습니다.
+There is no door there.	그곳에는 문이 없습니다.
+%S cannot open doors.	%S은(는) 문을 열 수 없습니다.
+%S <open> the door.	%S이(가) 문을 <open>.
+%S cannot budge the jammed door.	%S은(는) 걸린 문을 꼼짝도 못 합니다.
+%S cannot budge the locked door.	%S은(는) 잠긴 문을 꼼짝도 못 합니다.
+%S <see> nothing to open there.	%S이(가) 그곳에는 열 것이 없다고 <see>.
+%S <do> not have room to move %r legs!	%S은(는) %r 다리를 움직일 공간이 없게 <do>!
+%S <find> kicking oneself is easier said than done.	%S이(가) 자신을 차는 일은 말처럼 쉽지 않음을 <find>.
+*kick*	*퍽*
+%S <kick> %O.	%S이(가) %O을(를) <kick>.
+%S <kick> %O.  THUMP!  	%S이(가) %O을(를) <kick>.  쿵!  
+%S <kick> %O.  	%S이(가) %O을(를) <kick>.  
+%S <kick> open the door.	%S이(가) 문을 <kick> 열다.
+%S <kick> the door.  WHAAM!	%S이(가) 문을 <kick>.  쾅!
+%S <kick> altar.  It crashes to pieces!	%S이(가) 제단을 <kick>.  제단이 산산조각 납니다!
+%S <kick> the altar.  WHAAM!	%S이(가) 제단을 <kick>.  쾅!
+%S <kick> through the ice wall.	%S이(가) 얼음 벽을 <kick> 뚫다.
+%S <kick> the ice wall.  WHAAM!	%S이(가) 얼음 벽을 <kick>.  쾅!
+%S <kick> the air.	%S이(가) 허공을 <kick>.
+The jaws being closed is the problem!	문제는 턱이 닫혀 있다는 점입니다!
+The door is already closed.	문은 이미 닫혀 있습니다.
+The broken door can no longer latch shut.	부서진 문은 더는 걸어 잠글 수 없습니다.
+%S <close> the door on %O.	%S이(가) %O을(를) 사이에 두고 문을 <close>.
+%S <close> the door.	%S이(가) 문을 <close>.
+%S <block> the door.	%S이(가) 문을 <block>.
+%S <see> nothing to close there.	%S이(가) 그곳에는 닫을 것이 없다고 <see>.
+%S cannot cast what %S <do> not know.	%S은(는) %S이(가) 알지 못 <do> 주문을 시전할 수 없습니다.
+%S <be> not ready to cast %O.	%S이(가) 아직 %O을(를) 시전할 준비가 되지 않은 상태가 <be>.
+Paying with %r own life, %S <cast> %O.	%r 목숨을 대가로 %S이(가) %O을(를) <cast>.
+%S <lack> the mana to cast %O.	%S에게 %O을(를) 시전할 마나가 <lack>.
+%S <cast> %O.	%S이(가) %O을(를) <cast>.
+%S <disintegrate> a hole through %O.	%S이(가) %O에 구멍을 내며 <disintegrate>.
+%S <disintegrate> %O.	%S이(가) %O을(를) <disintegrate>.
+%S <disintegrate> 	%S이(가) <disintegrate> 
+The door shatters.	문이 산산이 부서집니다.
+%S <create> a wall of ice.	%S이(가) 얼음 벽을 <create>.
+%S cannot forget what %S <do> not know.	%S은(는) %S이(가) 알지 못 <do> 주문을 잊을 수 없습니다.
+%S <purge> %r memory.	%S이(가) %r 기억을 <purge>.
+%S <flee> the battleground.	%S이(가) 전장에서 <flee>.
+%S <bump> into %O.	%S이(가) %O에 <bump>.
+%S <be> blocked by %O.	%S이(가) %O에 막힌 상태가 <be>.
+%S <reproduce>!	%S이(가) <reproduce>!
+%S <trigger> a trap but evade it!	%S이(가) 함정을 <trigger>지만 피합니다!
+%S <trigger> %O!	%S이(가) %O을(를) <trigger>!
+Press > to climb down.	아래로 내려가려면 >를 누르십시오.
+Press < to climb up.	위로 올라가려면 <를 누르십시오.
+%S <fail> to fuse the empty air.	%S이(가) 빈 허공과 융합하는 데 <fail>.
+%S <be> too far away to fuse %O.	%S이(가) %O과(와) 융합하기에 너무 멀리 떨어진 상태가 <be>.
+%S <fuse> %O.	%S이(가) %O과(와) <fuse>.
+%S <shake> violently, but remains intact.	%S이(가) 격렬히 <shake>, 멀쩡합니다.
+%S <dissolve> into its component parts.	%S이(가) 구성 요소로 <dissolve>.
+%S <have> nothing equipped to absorb %O.	%S은(는) %O을(를) 흡수할 장비가 없는 상태로 <have>.
+%S cannot <fuse> %O without a target.	%S은(는) 대상 없이 %O을(를) <fuse> 수 없습니다.
+%S <realize> that destroying %O to empower itself won't work.	%S이(가) 자신을 강화하려고 %O을(를) 파괴해도 소용없음을 <realize>.
+%S cannot <use> %O as a source it does not match %r target.	%S은(는) %O이(가) %r 대상과 맞지 않아 재료로 <use> 수 없습니다.
+%S <use> %O as an enhancement source.	%S이(가) %O을(를) 강화 재료로 <use>.
+%S <find> only guts and viscera.	%S이(가) 내장과 살점만 <find>.
+%S <search> the ground foolishly.	%S이(가) 바닥을 어리석게 <search>.
+%S <be> too far away to pick up %O.	%S이(가) %O을(를) 줍기에 너무 멀리 떨어진 상태가 <be>.
+%O is too big for %S to pick up.	%O은(는) 너무 커서 %S이(가) 주울 수 없습니다.
+%S <pick> up %O.	%S이(가) %O을(를) <pick>.
+%S <replaces> %O.	%S이(가) %O을(를) 대신 <replaces>.
+%S already <have> one of these, so %S <discard> it.	%S이(가) 이미 같은 것을 <have>, %S이(가) 그것을 <discard>.
+%S <have> nothing to drop.	%S은(는) 버릴 것이 없는 상태로 <have>.
+%S <shake> %r backpack.	%S이(가) %r 배낭을 <shake>.
+%S <bury> %O farther into %r backpack.	%S이(가) %O을(를) %r 배낭 깊숙이 <bury>.
+%S do not have enough room inside here.	%S은(는) 이 안에서 움직일 공간이 충분하지 않습니다.
+The portal dissipates at %O.	%O에 있던 차원문이 흩어집니다.
+The walls of this area seem unable to hold portals.	이 지역의 벽은 차원문을 유지하지 못하는 듯합니다.
+The wall proved too unstable to hold a portal.	벽이 너무 불안정해 차원문을 유지하지 못했습니다.
+
+# Main screen, prompts, menus, inventory, and end-game UI.
+          Defocussed\n	          디포커스 상태\n
+[Space]: Defocus farther.\n	[Space]: 더 멀리 디포커스\n
+[Enter]: Focus on selected world.\n	[Enter]: 선택한 세계로 포커스\n
+[QWE]: Toggle probablity visualization.\n	[QWE]: 확률 시각화 전환\n
+   Your Probability: %03.2f%%\n	   나의 확률: %03.2f%%\n
+Monster Probability: %03.2f%%\n	괴물 확률: %03.2f%%\n
+The Labyrinth Floor: %2d/%d 	미궁 층: %2d/%d 
+Health: 	체력: 
+Mana: 	마나: 
+Level: %2d (%d/%d) 	레벨: %2d (%d/%d) 
+Time to Apocalypse: %d	종말까지: %d
+Apocalypse Averted	종말을 막음
+\nStatus: 	\n상태: 
+Swallowed 	삼킨 대상 
+Resist 	저항 
+Vuln 	취약 
+   Building Distance Caches   	   거리 캐시 생성 중   
+   Defocussing...   	   디포커스 중...   
+You have nothing in that slot.	그 칸에는 아무것도 없습니다.
+%S\n	%S\n
+List matching\n	조건에 맞는 목록\n
+List all\n	모두 보기\n
+Limit to %d.	%d개로 제한합니다.
+No limit.	제한 없음.
+Cancelled.	취소했습니다.
+[%c] %s%s%s%s	[%c] %s%s%s%s
+ (equipped)	 (장비함)
+ (wielded)	 (손에 듦)
+ (known)	 (식별됨)
+[.] From the ground...	[.] 바닥에서...
+    Nothing	    없음
+  [.] From inventory\n	  [.] 소지품에서\n
+  [?] List Matching\n	  [?] 조건에 맞는 목록\n
+  [*] List All\n	  [*] 모두 보기\n
+[a-%c?*]> 	[a-%c?*]> 
+That doesn't refer to an item.	그 문자는 아이템을 가리키지 않습니다.
+From your backpack...	배낭에서...
+Nothing	없음
+Cancelled.  	취소했습니다.  
+Apply on what?  	무엇에 사용합니까?  
+Zap in what direction?  	어느 방향으로 완드를 사용합니까?  
+Apply in what direction?  	어느 방향에 사용합니까?  
+Done	완료
+You can't see anything when blind.	눈이 멀어 아무것도 볼 수 없습니다.
+You see nothing to look at.	살펴볼 것이 아무것도 보이지 않습니다.
+You look closely at %S	%S을(를) 자세히 살펴봅니다
+You start looking around.	주변을 살펴보기 시작합니다.
+Unmapped.	지도에 표시되지 않음.
+You stop looking.	살펴보기를 마칩니다.
+You defocus your viewpoint to see all possibilities.\n	모든 가능성을 보기 위해 시점을 디포커스합니다.\n
+Showing your probability in green.\n	나의 확률을 초록색으로 표시합니다.\n
+Showing monster probability in red.\n	괴물 확률을 빨간색으로 표시합니다.\n
+Showing monster probability given you being at the current location in red.\n	현재 위치에 내가 존재할 때의 괴물 확률을 빨간색으로 표시합니다.\n
+Showing your probability function in green.	나의 확률 함수를 초록색으로 표시합니다.
+Hiding your probability function.	나의 확률 함수를 숨깁니다.
+Showing monster probability function in red.	괴물 확률 함수를 빨간색으로 표시합니다.
+Hiding monster's probability function.	괴물 확률 함수를 숨깁니다.
+Showing monster probability function given you being at the current location in red.	현재 위치에 내가 존재할 때의 괴물 확률 함수를 빨간색으로 표시합니다.
+Hiding monster's probability function for current location.	현재 위치에 대한 괴물 확률 함수를 숨깁니다.
+No versions of yourself exist in this location.	이 위치에 존재하는 당신의 세계가 없습니다.
+You focus back to one world.	다시 하나의 세계로 포커스합니다.
+You %s 	당신은 %s 
+ at %s	 %s에
+%s%s at %s	%s%s, 위치: %s
+see	보다
+mapped	지도에 표시된
+You are in	현재 위치:
+Throw in which direction?  	어느 방향으로 던집니까?  
+Nothing to do with nothing.	없는 것으로 할 수 있는 일은 없습니다.
+[ ] Do nothing	[ ] 아무것도 하지 않기
+[X] Examine	[X] 살펴보기
+[Q] Quaff	[Q] 마시기
+[T] Throw	[T] 던지기
+[E] Eat	[E] 먹기
+[W] Wield	[W] 손에 들기
+[R] Ready	[R] 원거리 무기 준비
+[W] Wear	[W] 착용하기
+[F] Fuse into Equipped	[F] 장비에 융합
+[R] Read	[R] 읽기
+[A] Apply	[A] 사용하기
+[D] Drop	[D] 버리기
+The dead own nothing.	죽은 자에게는 소유물이 없습니다.
+%s (wielded)	%s (손에 듦)
+%s (equipped)	%s (장비함)
+%s (known)	%s (식별됨)
+Cast in which direction?  	어느 방향으로 시전합니까?  
+The dead can cast nothing.	죽은 자는 아무 주문도 시전할 수 없습니다.
+Cast %s	%s 시전
+You know no magic spells.	알고 있는 마법 주문이 없습니다.
+[%s] %s	[%s] %s
+You have no material to cast with.	주문에 사용할 재료가 없습니다.
+Cast With Selected Materials.	선택한 재료로 시전
+You know no spells.	알고 있는 주문이 없습니다.
+You have no spell memorized in that slot.	그 칸에 암기한 주문이 없습니다.
+  [%c] %s (%d)\n	  [%c] %s (%d)\n
+[%c] %s (%d)\n	[%c] %s (%d)\n
+Play	플레이
+Help on what topic?\n	어떤 도움말을 보시겠습니까?\n
+  [%c] %s\n	  [%c] %s\n
+[a-%c]> 	[a-%c]> 
+Invalid help choice.\n	잘못된 도움말 선택입니다.\n
+Cancelled.\n	취소했습니다.\n
+Options Menu:\n	옵션 메뉴:\n
+Speech Turned Off.	음성을 껐습니다.
+Invalid option choice.\n	잘못된 옵션 선택입니다.\n
+%3d%% Volume	음량 %3d%%
+Back	돌아가기
+Dead?  How?  Time to think on what happened...\n	죽었다고요? 어쩌다가요? 무슨 일이 있었는지 되짚어 봅시다...\n
+Time has run out!  The apocalypse is nigh!\n	시간이 다 되었습니다! 종말이 눈앞입니다!\n
+The world dissolves into flames.  Hit a key to continue.	세계가 불길 속에 녹아내립니다. 계속하려면 아무 키나 누르십시오.
+You notice %s has %d gold.\nHow much will you demand for %s?\n	%s에게 금화가 %d개 있음을 알아챘습니다.\n%s에게 얼마를 요구하시겠습니까?\n
+You have %d gold.\nHow much will you offer for %s?\n	금화가 %d개 있습니다.\n%s에게 얼마를 제시하시겠습니까?\n
+No thank you.	괜찮습니다.
+  [z] Next Page\n	  [z] 다음 페이지\n
+You are under no status effects.  	아무 상태 효과도 받지 않고 있습니다.  
+You are 	현재 상태: 
+and 	그리고 
+spellbook of %s	%s 주문서
+The Smith's Hand	대장장이의 손
+The battle has ended!	전투가 끝났습니다!
+Press [V] to finish.	끝내려면 [V]를 누르십시오.
+Your final status:\n	최종 상태:\n
+\nYou died carrying:\n	\n죽을 때 지니고 있던 물건:\n
+\nPress a key to play again.\n	\n다시 플레이하려면 아무 키나 누르십시오.\n
+Hit a key to see your final status.	최종 상태를 보려면 아무 키나 누르십시오.
+Your status on victory:\n	승리 당시 상태:\n
+\nYou won with:\n	\n승리할 때 지니고 있던 물건:\n
+Your inventory:\n	소지품:\n
+You are carrying nothing.	아무것도 지니고 있지 않습니다.
+Your equipped items:\n	장비한 아이템:\n
+You are wielding and wearing nothing.	손에 들거나 착용한 것이 없습니다.
+Your drinkables:\n	마실 수 있는 것:\n
+You have no drinkables.	마실 수 있는 것이 없습니다.
+Your edibles:\n	먹을 수 있는 것:\n
+You have no edibles.	먹을 수 있는 것이 없습니다.
+Your treasure:\n	보물:\n
+You have no treasure.	보물이 없습니다.
+Your spellbooks:\n	주문서:\n
+You have no spellbooks.	주문서가 없습니다.
+Your scrolls:\n	두루마리:\n
+You have no scrolls.	두루마리가 없습니다.
+Your ammo:\n	탄약:\n
+You have no ammo.	탄약이 없습니다.
+Your wands:\n	완드:\n
+You have no wands.	완드가 없습니다.
+Your armour:\n	방어구:\n
+You have no armour.	방어구가 없습니다.
+Your rings:\n	반지:\n
+You have no rings.	반지가 없습니다.
+Your weapons:\n	무기:\n
+You have no weapons.	무기가 없습니다.
+Your tools:\n	도구:\n
+You have no tools.	도구가 없습니다.
+Are you sure you want to abandon this game and restart from the beginning?  [y] to restart.	이 게임을 포기하고 처음부터 다시 시작하시겠습니까? 다시 시작하려면 [y]를 누르십시오.
+Are you sure you wish to restart from the beginning?	정말 처음부터 다시 시작하시겠습니까?
+Yes, a fresh start!	예, 새로 시작합니다!
+No, I wish to keep playing.	아니요, 계속 플레이합니다.
+Inspect what? 	무엇을 조사합니까? 
+Your intrinsics:\n	고유 능력:\n
+Details on what?\n[a-%c]> 	무엇을 자세히 봅니까?\n[a-%c]> 
+  You are under no status effects.	  아무 상태 효과도 받지 않고 있습니다.
+Pick up what?  	무엇을 줍습니까?  
+Kick in what direction?  	어느 방향으로 발로 찹니까?  
+Close in what direction?  	어느 방향의 문을 닫습니까?  
+Open in what direction?  	어느 방향의 문을 엽니까?  
+Shoot in what direction?  	어느 방향으로 발사합니까?  
+Eat what? 	무엇을 먹습니까? 
+Ready what for ranged combat?  	원거리 전투에 무엇을 준비합니까?  
+Drop what? 	무엇을 버립니까? 
+Drink what? 	무엇을 마십니까? 
+Read what? 	무엇을 읽습니까? 
+Enhance with what? 	무엇을 강화 재료로 사용합니까? 
+Enhance what? 	무엇을 강화합니까? 
+Enhance %s with what?	%s을(를) 무엇으로 강화합니까?
+Wield what? 	무엇을 손에 듭니까? 
+Wear what? 	무엇을 착용합니까? 
+Take off what? 	무엇을 벗습니까? 
+Throw what? 	무엇을 던집니까? 
+Apply what? 	무엇을 사용합니까? 
+Cast which spell? 	어떤 주문을 시전합니까? 
+Forget which spell? 	어떤 주문을 잊습니까? 
+Throw in what direction?  	어느 방향으로 던집니까?  
+  [%c] %s%s%s%s\n	  [%c] %s%s%s%s\n
+
+# Monster colours, examination text, effects, progression, and inventory messages.
+white	흰색
+arctic	북극의
+snowy	눈빛
+brown	갈색
+red	빨간색
+black	검은색
+blue	파란색
+purple	보라색
+green	초록색
+malachite	공작석
+teal	청록색
+yellow	노란색
+grey	회색
+olive	올리브색
+sleeping %s	잠든 %s
+Spell: %s (%s)\n	주문: %s (%s)\n
+  Mana: %d / %d	  마나: %d / %d
+Timeout: %d  	재사용 대기시간: %d  
+Mana: All  	마나: 전부  
+Mana: %d  	마나: %d  
+Radius: %d  	반경: %d  
+Piercing 	관통 
+Close Blast\n	근접 폭발\n
+Cone\n	원뿔형\n
+Range: %d\n	사거리: %d\n
+Targets Self\n	자신을 대상으로 함\n
+Effect: 	효과: 
+Attack: %s (%s)\n	공격: %s (%s)\n
+   Damage: %s\n	   피해: %s\n
+   Bonus to Hit: %d\n	   명중 보너스: %d\n
+   Element: %s\n	   원소: %s\n
+   Effect: 	   효과: 
+They are unaffected by %s.  	%s의 영향을 받지 않습니다.  
+They are particularly sensitive to %s.  	%s에 특히 민감합니다.  
+They move with a slow plodding pace.  	느릿느릿 무겁게 움직입니다.  
+They move with shocking speed.  	놀라운 속도로 움직입니다.  
+They drink the blood of their foes, gaining energy therefrom.  	적의 피를 마셔 기력을 얻습니다.  
+They heal wounds with astonishing speed.  	놀라운 속도로 상처를 회복합니다.  
+They can dig through solid rock.  	단단한 바위를 파고 지나갈 수 있습니다.  
+They can swallow their foes whole.  	적을 통째로 삼킬 수 있습니다.  
+The rate of their reproduction leaves rabbits embarrassed.  	토끼마저 부끄러워할 속도로 번식합니다.  
+They can lay eggs.  	알을 낳을 수 있습니다.  
+They steal interesting objects.  	흥미로운 물건을 훔칩니다.  
+They can leap long distances.  	먼 거리를 도약할 수 있습니다.  
+Their corrosive blood will damage weapons that strike them.  	부식성 피가 자신을 때린 무기를 손상시킵니다.  
+They move through walls.  	벽을 통과해 움직입니다.  
+They are known to be short-sighted.  	시야가 좁은 것으로 알려져 있습니다.  
+%S <be> %o.	%S이(가) %o <be>.
+%%S %s %%o.	%%S이(가) %%o %s.
+%S <be> swallowed.	%S이(가) 삼켜진 상태가 <be>.
+%s wielding 	%s 손에 든 것: 
+%s readied 	%s 준비한 것: 
+%s wearing 	%s 착용한 것: 
+%%S %s level %d with %d out of %d experience.\n	%%S의 %s 레벨은 %d이며 경험치는 %d/%d입니다.\n
+%%S %s on floor %d.\n	%%S이(가) %s %d층에 있습니다.\n
+They	그들
+their	그들의
+are	이다
+You	당신
+your	당신의
+were	이었다
+had	가지고 있었다
+a unique creature	고유한 생물
+a common creature	흔한 생물
+a rare creature	희귀한 생물
+\nThe %s is %s.  %s  	\n%s은(는) %s인 %s입니다.  
+%s %s %s.\n	%s은(는) %s %s입니다.\n
+Damage Reduction: %d	피해 감소: %d
+Dodge Bonus: %d	회피 보너스: %d
+%s %s %s foes for %s damage.	%s은(는) 적을 %s %s하여 %s 피해를 줍니다.
+\n\n%s can also attack at a up to %d distance	\n\n%s은(는) 최대 %d칸 거리에서도 공격할 수 있습니다
+, every %d turns.  	, %d턴마다 가능합니다.  
+ %s wielding 	 %s 손에 든 것: 
+ %s readied 	 %s 준비한 것: 
+ %s wearing 	 %s 착용한 것: 
+\nLevel: %d   Exp: %d / %d\n	\n레벨: %d   경험치: %d / %d\n
+%s %s %d extra lives.\n	%s은(는) 추가 목숨을 %d개 %s.\n
+%S <be> now %o.	%S이(가) 이제 %o <be>.
+%S <snore>.	%S이(가) <snore>.
+%S <be> unaffected.	%S은(는) 영향을 받지 않는 상태가 <be>.
+%S <resist>.	%S이(가) <resist>.
+Heals %s.  	체력을 %s 회복합니다.  
+Regains %s mana.  	마나를 %s 회복합니다.  
+Drains %d (%s) mana.  	마나를 %d(%s) 소모합니다.  
+Creates %s food.  	포만감을 %s 생성합니다.  
+Consumes %s food.  	포만감을 %s 소모합니다.  
+Poisons for %s turns.  	%s턴 동안 중독시킵니다.  
+Cures poison%s.  	독을 치료합니다%s.  
+Causes %s %s damage.  	%s의 %s 피해를 줍니다.  
+Causes %s%% damage.  	%s%%의 피해를 줍니다.  
+Grant resist %s for %s turns.  	%s 저항을 %s턴 동안 부여합니다.  
+Grant vulnerable to %s for %s turns.  	%s 취약을 %s턴 동안 부여합니다.  
+Grants %s for %s turns.  	%s을(를) %s턴 동안 부여합니다.  
+%%S <heal> %d damage.	%%S이(가) 피해를 %d만큼 <heal>.
+%%S <regain> %d mana.	%%S이(가) 마나를 %d만큼 <regain>.
+%%S <be> drained of %d mana.	%%S의 마나가 %d만큼 소진된 상태가 <be>.
+%%S <gain> %d food.	%%S이(가) 포만감을 %d만큼 <gain>.
+%%S <be> drained of %d food.	%%S의 포만감이 %d만큼 소진된 상태가 <be>.
+%S <feel> healthy.	%S이(가) 건강해졌다고 <feel>.
+%S <be> %V.	%S이(가) %V 상태가 <be>.
+%S <be> hit, so <end> %r rest.	%S이(가) 공격당한 상태로 <be>, %r 휴식을 <end>.
+%S <ignore> the attack.	%S이(가) 공격을 <ignore>.
+%S <grow> angry with %o!	%S이(가) %o에게 분노하게 <grow>!
+%S <fall> to the ground dead.	%S이(가) 죽은 채 땅에 <fall>.
+%S <glow> brightly and <return> to life!	%S이(가) 밝게 <glow> 생명을 되찾아 <return>!
+Another Chance	또 한 번의 기회
+%S <kill> %O!	%S이(가) %O을(를) <kill>!
+%S <be> killed!	%S이(가) 살해된 상태가 <be>!
+%S <enter> %o.	%S이(가) %o에 <enter>.
+%o.	%o.
+%S <feel> %O.	%S이(가) %O을(를) <feel>.
+%S <see> %O.	%S이(가) %O을(를) <see>.
+%S <feel> 	%S이(가) <feel> 
+%S <see> 	%S이(가) <see> 
+%S find %O and disarm it.	%S이(가) %O을(를) 찾아 해제합니다.
+%S <reveal> a secret door.	%S이(가) 비밀 문을 <reveal>.
+%S <relearn> %o.	%S이(가) %o을(를) <relearn>.
+%o fades from %r mind.	%o이(가) %r 기억에서 희미해집니다.
+%S <be> more experienced.	%S이(가) 더 노련하게 <be>.
+Strength is needed for success.	성공하려면 힘이 필요하다.
+These skills I will put to use.	이 기술을 유용하게 쓰겠다.
+Foes should fear my advancement!	적들은 나의 성장을 두려워하라!
+With power comes responsibility.	힘에는 책임이 따른다.
+%S <glow> from within, gaining the ability to thwart death!	%S이(가) 내면에서 <glow> 죽음을 물리칠 능력을 얻습니다!
+The walls around %S shake.	%S 주변의 벽이 흔들립니다.
+New passages open up.	새로운 통로가 열립니다.
+%S <be> knocked back.	%S이(가) 뒤로 밀려난 상태가 <be>.
+%r backpack is out of room!	%r 배낭에는 빈자리가 없습니다!
+%S <can> no longer wield %O.	%S은(는) 더는 %O을(를) 손에 들 수 없게 <can>.
+%S <can> no longer wear %O.	%S은(는) 더는 %O을(를) 착용할 수 없게 <can>.
+%S <drop> 	%S이(가) <drop> 
+ as it is now too heavy.	. 이제 너무 무겁기 때문입니다.
+[%c] %s.	[%c] %s.
+%S <lack> room to carry %O.	%S에게 %O을(를) 지닐 공간이 <lack>.
+
+# Item examination and transformation messages.
+pink	분홍색
+midnight	한밤빛
+orange	주황색
+tan	황갈색
+blood	핏빛
+cyan	청록색
+glowing	빛나는
+You discover that %s is %s.	%s이(가) %s임을 알아냈습니다.
+boiled %s egg	삶은 %s 알
+%s-chased %s	%s 장식 %s
+broken %s	망가진 %s
+It is exceptionally awkward to aim.  	조준하기가 극도로 불편합니다.  
+It is very awkward to aim.  	조준하기가 매우 불편합니다.  
+It is awkward to aim.  	조준하기가 불편합니다.  
+It is easy to aim.  	조준하기 쉽습니다.  
+It is very easy to aim.  	조준하기 매우 쉽습니다.  
+It is exceptionally easy to aim.  	조준하기가 극도로 쉽습니다.  
+It is almost impossible to aim right.	제대로 조준하기가 거의 불가능합니다.
+It seems to seek its target of its own will.	스스로 대상을 찾아가는 듯합니다.
+You can %s with %s%s for %s %s damage.  	%s(으)로 %s%s 공격을 하면 %s의 %s 피해를 줍니다.  
+You can throw this effectively.  	이 물건은 효과적으로 던질 수 있습니다.  
+You can %s at a range %d with this for %s %s damage.  	이것으로 사거리 %d에서 %s 공격을 하면 %s의 %s 피해를 줍니다.  
+It uses %s for ammo.  	탄약으로 %s을(를) 사용합니다.  
+It provides %+d blunt rotection, 	둔기 보호 %+d, 
+%+d slash protection, %+d pierce protection, 	참격 보호 %+d, 관통 보호 %+d, 
+%+d splash protection, and %+d dodge bonus.\n	범위 보호 %+d, 회피 보너스 %+d.\n
+%s Vulnerable: %d\n	%s 취약: %d\n
+%s Resist: %d\n	%s 저항: %d\n
+Deflection: %d\n	튕겨내기: %d\n
+Missing text entry: 	누락된 텍스트 항목: 
+Base Type: 	기본 유형: 
+%S <be> enveloped with a glow and <be> repaired.	%S이(가) 빛에 감싸인 상태가 <be> 수리된 상태가 <be>.
+%S <overload> and <disintegrate>.	%S이(가) <overload> <disintegrate>.
+%S <shudder> and <gain> power.	%S이(가) <shudder> 힘을 <gain>.
+%S <gain> power.	%S이(가) 힘을 <gain>.
+%S <be> soaked with water.	%S이(가) 물에 흠뻑 젖은 상태가 <be>.
+%S <be> tainted by the splashed liquid.	튀긴 액체가 %S을(를) 오염시킨 상태가 <be>.
+%S <be> soaked with water and is diluted.	%S이(가) 물에 흠뻑 젖어 희석된 상태가 <be>.
+Writing on %S fades.	%S의 글씨가 희미해집니다.
+Cannot mend astral items yet!	아직 아스트랄 아이템은 수선할 수 없습니다!
+%S <mend>.	%S이(가) <mend>.
+%S <shudder>.	%S이(가) <shudder>.
+%S <transform>.	%S이(가) <transform>.
+%P becomes %S.	%P이(가) %S이(가) 됩니다.
+%O escapes %r backpack!	%O이(가) %r 배낭에서 탈출합니다!
+%S <rise> from the dead!	%S이(가) 죽음에서 <rise>!
+%S <hatch> from the egg!	%S이(가) 알에서 <hatch>!
+%S <rise> from the dust!	%S이(가) 먼지 속에서 <rise>!
+Cannot shatter backpack items yet!	아직 배낭 속 아이템은 산산이 부술 수 없습니다!
+%S <shatter>.	%S이(가) <shatter>.
+%S <shatter> into splinters.	%S이(가) 조각조각 <shatter>.
+%S <shatter> into pieces.	%S이(가) 산산이 <shatter>.
+%S <break> into pieces.	%S이(가) 산산조각으로 <break>.
+%S <break>.	%S이(가) <break>.
+
+# Map transformations, floor announcements, AI, and engine messages.
+The wall of ice melts.	얼음 벽이 녹습니다.
+boil	끓이다
+cook	요리하다
+%S <vanish>.	%S이(가) <vanish>.
+%S <appear>.	%S이(가) <appear>.
+The door vanishes.	문이 사라집니다.
+A door appears!	문이 나타납니다!
+The door shudders.	문이 떨립니다.
+The door transforms.	문이 변합니다.
+The ice wall shatters.	얼음 벽이 산산이 부서집니다.
+The altar shatters.	제단이 산산이 부서집니다.
+The altar re-assembles into its original shape.	제단이 원래 모습으로 다시 조립됩니다.
+You have a disturbing feeling this was a very bad idea.	이것이 대단히 나쁜 생각이었다는 불길한 느낌이 듭니다.
+The door loosens.	문이 헐거워집니다.
+The door re-assembles into place.	문이 제자리에서 다시 조립됩니다.
+A %s%s at %s.	%s에 %s%s이(가) 있습니다.
+large 	커다란 
+A %s%s to the %s.	%s 방향에 %s%s이(가) 있습니다.
+A %s shoots to the %s.	%s이(가) %s 방향으로 뻗습니다.
+Mapped %o.	%o은(는) 지도에 표시되어 있습니다.
+You see %O.	%O이(가) 보입니다.
+You see 	보이는 것: 
+%s %s.  	%s %s.  
+impassable woods	지나갈 수 없는 숲
+You enter floor %d of The %s.	%s %d층에 들어섭니다.
+You enter the final floor of The %s.  The Altar is here!	%s의 마지막 층에 들어섭니다. 제단이 이곳에 있습니다!
+Sensing a foe, %S <end> %r rest.	적을 감지한 %S이(가) %r 휴식을 <end>.
+%S <be> too hungry to rest!	%S이(가) 너무 배고파 쉴 수 없는 상태가 <be>!
+%S <be> at full health, so <stop> resting.	%S이(가) 체력이 가득 찬 상태가 <be>, 휴식을 <stop>.
+%S <be> digested!	%S이(가) 소화되는 상태가 <be>!
+%S <choke>!	%S이(가) <choke>!
+*cough*	*콜록*
+%S <leap>.	%S이(가) <leap>.
+%S cannot find a path there.	%S은(는) 그곳으로 가는 길을 찾을 수 없습니다.
+Dead people can't move.  	죽은 사람은 움직일 수 없습니다.  
+%S <wait>.	%S이(가) <wait>.
+%S <rest> and <meditate>...	%S이(가) <rest> <meditate>...
+
+# Runtime location and proper-name atoms.
+your location	현재 위치
+self	자신
+east	동쪽
+southeast	남동쪽
+south	남쪽
+southwest	남서쪽
+west	서쪽
+northwest	북서쪽
+north	북쪽
+northeast	북동쪽
+Altar	제단
+
+# Message-history boundary labels and formatter fallbacks.
+At latest saved messsage.	저장된 메시지의 마지막입니다.
+At most recent messsage.	가장 최근 메시지입니다.
+nothing	아무것도 없음
+no tea	차 없음
+
+# Procedural thesaurus vocabulary used in generated names.
+speckled	얼룩무늬의
+spotted	점박이의
+slimy	미끈거리는
+feral	야생의
+vicious	사나운
+diseased	병든
+mangy	옴이 오른
+twisted	뒤틀린
+sly	교활한
+cunning	영악한
+cruel	잔혹한
+striped	줄무늬의
+piebald	얼룩덜룩한
+smelly	냄새나는
+foul-breathed	입 냄새가 지독한
+spiky	가시 돋친
+oak	참나무
+pine	소나무
+birch	자작나무
+acacia	아카시아나무
+beech	너도밤나무
+maple	단풍나무
+ash	물푸레나무
+granite	화강암
+dolomite	백운석
+obsidian	흑요석
+pumice	부석
+sandstone	사암
+flint	부싯돌
+gneiss	편마암
+wrought-iron	단철
+pig-iron	선철
+cast-iron	주철
+meteoric-iron	운철
+pure silver	순은
+solid silver	은제
+alloyed silver	은 합금
+tarnished silver	변색된 은
+pure gold	순금
+solid gold	금제
+golden	황금빛
+red-gold	적금
+white-gold	화이트 골드
+source of	근원
+stool	등받이 없는 의자
+throne	왕좌
+bench	긴 의자
+ottoman	오토만
+tall	높은
+short	낮은
+wobbly	흔들리는
+stable	튼튼한
+stained	얼룩진
+high-backed	등받이가 높은
+folding desk	접이식 책상
+writing desk	필기용 책상
+work table	작업대
+short table	낮은 탁자
+dining table	식탁
+worn	닳은
+oval	타원형
+round	둥근
+rectangular	직사각형
+long	긴
+bookshelf	책장
+armoire	장식장
+cabinet	수납장
+wardrobe	옷장
+closet	벽장
+display case	진열장
+stout	튼튼한
+cluttered	어수선한
+stackable	쌓을 수 있는
+cot	간이침대
+trundle	바퀴 달린 침대
+divan	긴 의자형 침대
+bunk	이층침대
+wide	넓은
+moldy	곰팡이 핀
+dirty	더러운
+clean	깨끗한
+bust	흉상
+icon	성상
+figure	인물상
+effigy	모형상
+sculpture	조각상
+stern	근엄한
+beautiful	아름다운
+evil-eyed	사악한 눈매의
+painted	채색된
+enigmatic	수수께끼 같은
+well-crafted	정교하게 만든
+ancient	고대의
+antique	골동품인
+new	새로운
+brand-new	새것인
+modern	현대식
+antiquated	구식
+victorian	빅토리아풍
+edwardian	에드워드풍
+gothic	고딕풍
+baroque	바로크풍
+brutalist	브루탈리즘풍
+plain	소박한
+bejewelled	보석으로 장식된
+etched	식각된
+engraved	새김무늬가 있는
+passage	통로
+passageway	통행로
+tunnel	굴
+hallway	복도
+sleeping quarters	숙소
+bedroom	침실
+bedchamber	침실
+guardroom	경비실
+guard post	경비 초소
+sentry post	보초소
+checkpoint	검문소
+audience chamber	알현실
+throne room	왕좌실
+throne hall	왕좌의 전당
+treasure room	보물방
+treasure vault	보물 금고
+treasure hall	보물 전당
+archive	기록 보관소
+office	사무실
+scullery	설거지방
+cookery	조리실
+mess	공동 식당
+kitchenette	작은 부엌
+canteen	구내식당
+feasting hall	연회장
+banquet hall	대연회장
+dinette	작은 식당
+breakfast nook	아침 식사 공간
+larder	식품 저장실
+storage room	창고
+dusty	먼지 쌓인
+musty	퀴퀴한
+spotless	티 없이 깨끗한
+blood-stained	피로 얼룩진
+heavily-trafficked	발길이 잦은
+unused	쓰이지 않는
+cobweb-infested	거미줄투성이인
+neat	정돈된
+disorganized	어질러진
+dark	어두운
+bright	밝은
+well-lit	환한
+dimly-lit	희미하게 밝혀진
+murky	음침한
+shadowy	그늘진
+misty	안개 낀
+draught-filled	외풍이 드는
+airy	통풍이 잘되는
+confined	비좁은
+opulent	호화로운
+paneled	판재로 마감된
+marble	대리석
+rough-hewn	거칠게 다듬은
+tapestried	태피스트리로 꾸민
+carpeted	양탄자가 깔린
+tiled	타일이 깔린
+grand	웅장한
+brick-lined	벽돌로 둘러싸인
+dirt-floored	흙바닥인
+parqueted	쪽모이 바닥인
+velour	벨루어로 꾸민

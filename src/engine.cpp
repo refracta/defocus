@@ -34,6 +34,7 @@
 #include "chooser.h"
 #include "gfxengine.h"
 #include "config.h"
+#include "language.h"
 #include <time.h>
 
 // #define DO_TIMING
@@ -62,7 +63,8 @@ engine_askQuestion(const ENGINE::Question &query)
     {
 	case ENGINE::QUERY_TEXT:
 	{
-	    BUF		text = query.query;
+	    BUF		text = language_resolve_particles(
+			    language_text(query.query.buffer()));
 	    text.stripWS();
 	    response.type = query.type;
 	    response.answer = popupQuestion(text);
@@ -74,8 +76,10 @@ engine_askQuestion(const ENGINE::Question &query)
 
 	    glbChooser->setTextAttr(ATTR_NORMAL);
 	    BUF		wrapped;
+	    BUF		localized = language_resolve_particles(
+			    language_text(query.query.buffer()));
 
-	    wrapped = query.query.wordwrap(WORDWRAP_LEN);
+	    wrapped = localized.wordwrap(WORDWRAP_LEN);
 	    wrapped.stripWS();
 	    wrapped.append('\n');
 	    wrapped.append('\n');
@@ -83,7 +87,11 @@ engine_askQuestion(const ENGINE::Question &query)
 	    glbChooser->setPrequel(wrapped);
 	    glbChooser->setPrequelAttr(ATTR_WHITE);
 	    for (int i = 0; i < query.choices.entries(); i++)
-		glbChooser->appendChoice(query.choices(i));
+	    {
+		BUF choice = language_resolve_particles(
+			language_text(query.choices(i).buffer()));
+		glbChooser->appendChoice(choice);
+	    }
 	    glbChooser->setChoice(query.defaultchoice);
 
 	    response.choice = -1;
@@ -286,8 +294,8 @@ void
 ENGINE::popupText(const char *text)
 {
     BUF		buf;
-    
-    buf.strcpy(text);
+
+    buf = language_resolve_particles(language_text(text));
 
     myPopupQueue.append(buf);
 }
@@ -1390,4 +1398,3 @@ ENGINE::runAllWorlds(MULTIVERSE_PTR oldverse, int pass, int numpass)
 
     return newverse;
 }
-

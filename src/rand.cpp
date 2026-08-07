@@ -13,6 +13,7 @@
 
 #include "mygba.h"
 #include "rand.h"
+#include "language.h"
 
 #include "mt19937ar.c"
 
@@ -415,7 +416,8 @@ const char *
 rand_dirtoname(int dx, int dy, bool capital)
 {
     if (!dx && !dy)
-	return capital ? "Self" : "self";
+	return language_is_korean() ? language_text("self")
+				    : (capital ? "Self" : "self");
     return rand_angletoname(rand_dirtoangle(dx, dy), capital);
 }
 
@@ -446,6 +448,8 @@ rand_angletoname(int angle, bool capital)
     };
     angle &= 7;
 
+    if (language_is_korean())
+	return language_text(anglenames[angle]);
     return capital ? angleNames[angle] : anglenames[angle];
 }
 
@@ -453,6 +457,26 @@ BUF
 rand_describeoffset(int dx, int dy)
 {
     BUF		result;
+    if (language_is_korean())
+    {
+	if (!dx && !dy)
+	    result.strcpy(language_text("your location"));
+	else if (ABS(dx) < 2 && ABS(dy) < 2)
+	    result.strcpy(rand_dirtoname(dx, dy, false));
+	else
+	{
+	    if (dy)
+		result.sprintf("%s %d칸",
+			rand_dirtoname(0, dy, false), ABS(dy));
+	    if (dx && dy)
+		result.strcat(", ");
+	    if (dx)
+		result.appendSprintf("%s %d칸",
+			rand_dirtoname(dx, 0, false), ABS(dx));
+	}
+	return result;
+    }
+
     if (!dx && !dy)
     {
 	result.reference("your location");

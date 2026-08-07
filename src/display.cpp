@@ -20,6 +20,7 @@
 #include "mob.h"
 #include "item.h"
 #include "config.h"
+#include "language.h"
 
 #define FADE_TO_BLACK_TIME	1000
 #define FADE_TO_RED_TIME	3000
@@ -284,7 +285,8 @@ DISPLAY::drawYellMessage(int px, int py, int dx, int dy,
 			const char *text,
 			ATTR_NAMES attr)
 {
-    int		textlen = MYstrlen(text);
+    text = language_text(text);
+    int		textlen = gfx_utf8width(text);
 
     YELL_STATE	flag;
 
@@ -313,12 +315,14 @@ DISPLAY::drawYellMessage(int px, int py, int dx, int dy,
 
     // We always succeed (but px/py may be out of bounds, but we don't
     // care, because print char will ignore those)
+    const char *cursor = text;
     for (int i = 0; i < textlen; i++)
     {
-	printChar( px - textlen/2 + i,
-			py,
-			text[i],
-			attr );
+	unsigned int codepoint = gfx_utf8next(&cursor);
+	int screenx = px - textlen/2 + i + x();
+	int screeny = py + y();
+	if (glbConfig->myDisplayMap)
+	    gfx_printcodepoint(screenx, screeny, codepoint, attr);
 	setYellFlag(px - textlen/2 + i, py, YELLSTATE_TEXT);
     }
     // Add our pads.

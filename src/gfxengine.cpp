@@ -16,6 +16,12 @@
 #include "gfxengine.h"
 #include "gamedef.h"
 
+#include <stddef.h>
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
+
 #if defined(_WIN32)
 #include <windows.h>
 #include <winuser.h>
@@ -25,6 +31,49 @@ extern void redrawWorldNoFlush();
 
 TCODNoise		*glbPulseNoise = 0;
 float			 glbPulseVal = 1.0f;
+
+struct GFX_UNICODE_CELL
+{
+    unsigned int codepoint;
+    u8 red, green, blue, padding;
+};
+
+static GFX_UNICODE_CELL glbUnicodeCells[SCR_WIDTH * SCR_HEIGHT];
+
+static void
+gfx_clearunicode(int x, int y)
+{
+    if (x < 0 || y < 0 || x >= SCR_WIDTH || y >= SCR_HEIGHT)
+	return;
+    glbUnicodeCells[x + y * SCR_WIDTH].codepoint = 0;
+}
+
+static void
+gfx_drawunicode()
+{
+#ifdef __EMSCRIPTEN__
+    for (int y = 0; y < SCR_HEIGHT; y++)
+    {
+	for (int x = 0; x < SCR_WIDTH; x++)
+	{
+	    GFX_UNICODE_CELL &cell = glbUnicodeCells[x + y * SCR_WIDTH];
+	    if (!cell.codepoint)
+		continue;
+	    TCODColor colour = TCODConsole::root->getCharForeground(x, y);
+	    cell.red = colour.r;
+	    cell.green = colour.g;
+	    cell.blue = colour.b;
+	}
+    }
+
+    MAIN_THREAD_EM_ASM({
+	if (globalThis.__defocusDrawUnicode) {
+	    globalThis.__defocusDrawUnicode($0, $1, $2, $3, $4, $5);
+	}
+    }, glbUnicodeCells, SCR_WIDTH, SCR_HEIGHT, sizeof(GFX_UNICODE_CELL),
+	offsetof(GFX_UNICODE_CELL, codepoint), offsetof(GFX_UNICODE_CELL, red));
+#endif
+}
 
 //#include <SDL.h>
 #if defined(_WIN32)
@@ -506,7 +555,7 @@ gfx_getKey(bool block)
 
     do
     {
-	TCODConsole::flush();
+	gfx_flush();
 	tkey = TCODConsole::checkForKeypress(TCOD_KEY_PRESSED);
 	key = cookKey(tkey);
 	if (!key)
@@ -521,7 +570,14 @@ gfx_getKey(bool block)
 void
 gfx_update()
 {
+    gfx_flush();
+}
+
+void
+gfx_flush()
+{
     TCODConsole::flush();
+    gfx_drawunicode();
 }
 
 void
@@ -587,6 +643,8 @@ gfx_printchar(int x, int y, u8 c, ATTR_NAMES attr)
     if (x < 0 || y < 0) return;
     if (x >= SCR_WIDTH || y >= SCR_HEIGHT) return;
 
+    gfx_clearunicode(x, y);
+
     const ATTR_DEF	*def = GAMEDEF::attrdef(attr);
 
     TCODColor		fg(def->fg_r,
@@ -601,6 +659,89 @@ gfx_printchar(int x, int y, u8 c, ATTR_NAMES attr)
 					       def->bg_b));
     TCODConsole::root->setCharForeground(x, y, fg);
     TCODConsole::root->setChar(x, y, c);
+}
+
+void
+gfx_printcodepoint(int x, int y, unsigned int c, ATTR_NAMES attr)
+{
+    if (c <= 255)
+    {
+	gfx_printchar(x, y, (u8)c, attr);
+	return;
+    }
+    if (x < 0 || y < 0 || x >= SCR_WIDTH || y >= SCR_HEIGHT)
+	return;
+
+    const ATTR_DEF *def = GAMEDEF::attrdef(attr);
+    TCODColor fg(def->fg_r, def->fg_g, def->fg_b);
+    if (def->pulse)
+	fg = fg * glbPulseVal;
+
+    TCODConsole::root->setCharBackground(x, y,
+	TCODColor(def->bg_r, def->bg_g, def->bg_b));
+    TCODConsole::root->setCharForeground(x, y, fg);
+    // The bitmap tileset has no Hangul glyph.  Keep the SDL layer blank and
+    // let the transparent browser canvas draw this codepoint.
+    TCODConsole::root->setChar(x, y, ' ');
+    glbUnicodeCells[x + y * SCR_WIDTH].codepoint = c;
+}
+
+unsigned int
+gfx_utf8next(const char **text)
+{
+    if (!text || !*text)
+	return 0;
+    const unsigned char *src = (const unsigned char *) *text;
+    unsigned int c;
+
+    if (!*src)
+	return 0;
+    if (src[0] < 0x80)
+    {
+	c = src[0];
+	*text += 1;
+    }
+    else if ((src[0] & 0xe0) == 0xc0 && (src[1] & 0xc0) == 0x80)
+    {
+	c = ((src[0] & 0x1f) << 6) | (src[1] & 0x3f);
+	*text += 2;
+	if (c < 0x80) c = 0xfffd;
+    }
+    else if ((src[0] & 0xf0) == 0xe0 &&
+	     (src[1] & 0xc0) == 0x80 && (src[2] & 0xc0) == 0x80)
+    {
+	c = ((src[0] & 0x0f) << 12) | ((src[1] & 0x3f) << 6) |
+	    (src[2] & 0x3f);
+	*text += 3;
+	if (c < 0x800 || (c >= 0xd800 && c <= 0xdfff)) c = 0xfffd;
+    }
+    else if ((src[0] & 0xf8) == 0xf0 &&
+	     (src[1] & 0xc0) == 0x80 && (src[2] & 0xc0) == 0x80 &&
+	     (src[3] & 0xc0) == 0x80)
+    {
+	c = ((src[0] & 0x07) << 18) | ((src[1] & 0x3f) << 12) |
+	    ((src[2] & 0x3f) << 6) | (src[3] & 0x3f);
+	*text += 4;
+	if (c < 0x10000 || c > 0x10ffff) c = 0xfffd;
+    }
+    else
+    {
+	c = 0xfffd;
+	*text += 1;
+    }
+    return c;
+}
+
+int
+gfx_utf8width(const char *text)
+{
+    int width = 0;
+    while (text && *text)
+    {
+	gfx_utf8next(&text);
+	width++;
+    }
+    return width;
 }
 
 void 
@@ -676,6 +817,8 @@ gfx_printchar(int x, int y, u8 c, u8 r, u8 g, u8 b)
     if (x < 0 || y < 0) return;
     if (x >= SCR_WIDTH || y >= SCR_HEIGHT) return;
 
+    gfx_clearunicode(x, y);
+
     TCODConsole::root->setCharBackground(x, y, TCODColor(0, 0, 0));
     TCODConsole::root->setCharForeground(x, y, TCODColor(r, g, b));
     TCODConsole::root->setChar(x, y, c);
@@ -716,6 +859,8 @@ gfx_faketerminal_scroll()
 	    TCODConsole::root->setCharBackground(x, y, bg);
 	    TCODConsole::root->setCharForeground(x, y, fg);
 	    TCODConsole::root->setChar(x, y, c);
+	    glbUnicodeCells[x + y * SCR_WIDTH] =
+		glbUnicodeCells[x + (y + 1) * SCR_WIDTH];
 	}
     }
     // Zero last line
@@ -723,74 +868,70 @@ gfx_faketerminal_scroll()
     {
 	gfx_printchar(x, SCR_HEIGHT-1, ' ', ATTR_TERMINAL);
     }
-    TCODConsole::flush();
+    gfx_flush();
 }
 
 void
 gfx_faketerminal_write(const char *text)
 {
-    const char *start = text;
     while (*text)
     {
-	if (*text == '\n')
+	const char *next = text;
+	unsigned int codepoint = gfx_utf8next(&next);
+
+	if (codepoint == '\r')
+	{
+	    text = next;
+	    continue;
+	}
+	if (codepoint == '\n')
+	{
+	    gfx_faketerminal_scroll();
+	    glbFakeTerminalCursorX = 0;
+	    text = next;
+	    continue;
+	}
+
+	// Wrap before a complete word whenever possible.  Width is measured in
+	// Unicode codepoints, not UTF-8 bytes.
+	if (codepoint != ' ' &&
+	    (text == 0 || text == next || glbFakeTerminalCursorX > 0))
+	{
+	    const char *scan = text;
+	    int wordwidth = 0;
+	    while (*scan)
+	    {
+		const char *before = scan;
+		unsigned int wordchar = gfx_utf8next(&scan);
+		if (wordchar == ' ' || wordchar == '\t' ||
+		    wordchar == '\r' || wordchar == '\n')
+		{
+		    scan = before;
+		    break;
+		}
+		wordwidth++;
+	    }
+	    if (glbFakeTerminalCursorX > 0 &&
+		glbFakeTerminalCursorX + wordwidth > SCR_WIDTH)
+	    {
+		gfx_faketerminal_scroll();
+		glbFakeTerminalCursorX = 0;
+	    }
+	}
+
+	if (glbFakeTerminalCursorX >= SCR_WIDTH)
 	{
 	    gfx_faketerminal_scroll();
 	    glbFakeTerminalCursorX = 0;
 	}
-	else
+	if (!(codepoint == ' ' && glbFakeTerminalCursorX == 0))
 	{
-	    if (glbFakeTerminalCursorX == SCR_WIDTH)
-	    {
-		// Overflow!
-		// If spaces, eat and scroll.
-		if (*text == ' ')
-		{
-		    gfx_faketerminal_scroll();
-		    glbFakeTerminalCursorX = 0;
-		    while (text[1] == ' ')
-			text++;
-		}
-		else
-		{
-		    // CHeck for last word and remove.
-		    const char *wordstart = text;
-		    while (wordstart > start && *wordstart != ' ')
-			wordstart--;
-		    if (*wordstart == ' ')
-		    {
-			// erase...
-			while (text > wordstart)
-			{
-			    gfx_printchar(--glbFakeTerminalCursorX, SCR_HEIGHT-1, ' ', ATTR_TERMINAL);
-			    TCODConsole::flush();
-			    gfx_delay(1); // Fast deletion...
-			    text--;
-			}
-			// Now eat all spaces.
-			while (*text == ' ')
-			    text++;
-			// And continue next line...
-			gfx_faketerminal_scroll();
-			glbFakeTerminalCursorX = 0;
-			gfx_printchar(glbFakeTerminalCursorX++, SCR_HEIGHT-1, *text, ATTR_TERMINAL);
-		    }
-		    else
-		    {
-			// Failed, just wrap.
-			gfx_faketerminal_scroll();
-			glbFakeTerminalCursorX = 0;
-			gfx_printchar(glbFakeTerminalCursorX++, SCR_HEIGHT-1, *text, ATTR_TERMINAL);
-		    }
-		}
-	    }
-	    else
-	    {
-		gfx_printchar(glbFakeTerminalCursorX++, SCR_HEIGHT-1, *text, ATTR_TERMINAL);
-	    }
-	    TCODConsole::flush();
+	    gfx_printcodepoint(glbFakeTerminalCursorX++, SCR_HEIGHT-1,
+		codepoint, ATTR_TERMINAL);
+	    gfx_flush();
+	    gfx_delay(3); // About 300 baud.
 	}
-	gfx_delay(3); // About 300 baud.
-	text++;
+	text = next;
     }
 }
 
@@ -799,6 +940,8 @@ gfx_printchar(int x, int y, u8 c, u8 r, u8 g, u8 b, u8 br, u8 bg, u8 bb)
 {
     if (x < 0 || y < 0) return;
     if (x >= SCR_WIDTH || y >= SCR_HEIGHT) return;
+
+    gfx_clearunicode(x, y);
 
     TCODConsole::root->setCharBackground(x, y, TCODColor(br, bg, bb));
     TCODConsole::root->setCharForeground(x, y, TCODColor(r, g, b));
@@ -810,6 +953,8 @@ gfx_printchar(int x, int y, u8 c)
 {
     if (x < 0 || y < 0) return;
     if (x >= SCR_WIDTH || y >= SCR_HEIGHT) return;
+
+    gfx_clearunicode(x, y);
 
     TCODConsole::root->setChar(x, y, c);
 }
@@ -1011,7 +1156,7 @@ gfx_getString(int x, int y, ATTR_NAMES attr, char *buf, int maxlen, bool silent)
 	{
 	    gfx_printchar(x + i, y, buf[i], attr);
 	}
-	TCODConsole::flush();
+	gfx_flush();
 	int key = gfx_getKey(false);
 
 	switch (key)

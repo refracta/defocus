@@ -894,69 +894,94 @@ BUF::extractLine()
     return result;
 }
 
+static const char *
+buf_utf8advance(const char *text)
+{
+    const unsigned char *src = (const unsigned char *) text;
+    if (!src || !*src)
+	return text;
+    if (src[0] < 0x80)
+	return text + 1;
+    if ((src[0] & 0xe0) == 0xc0 && (src[1] & 0xc0) == 0x80)
+	return text + 2;
+    if ((src[0] & 0xf0) == 0xe0 &&
+	(src[1] & 0xc0) == 0x80 && (src[2] & 0xc0) == 0x80)
+	return text + 3;
+    if ((src[0] & 0xf8) == 0xf0 &&
+	(src[1] & 0xc0) == 0x80 && (src[2] & 0xc0) == 0x80 &&
+	(src[3] & 0xc0) == 0x80)
+	return text + 4;
+    return text + 1;
+}
+
+static void
+buf_appendutf8(BUF &result, const char *start, const char *end)
+{
+    while (start < end)
+	result.append(*start++);
+}
+
 BUF
 BUF::wordwrap(int width) const
 {
-    BUF		result;
-
+    BUF result;
     const char *src = buffer();
+    int offset = 0;
 
-    int		offset = 0;
+    if (!src || width <= 0)
+	return result;
+
     while (*src)
     {
-	if (*src == '\n')
+	if (*src == '\r')
 	{
-	    // Trivial reset!
-	    offset = 0;
-	    result.append(*src);
 	    src++;
 	    continue;
 	}
-	result.append(*src);
-	offset++;
-	src++;
-
-	if (offset >= width)
+	if (*src == '\n')
 	{
-	    int		rollback = 0;
-	    // If this is a space, eat all succeeding spaces.
-	    if (ISSPACE(*src))
-	    {
-	    }
-	    else
-	    {
-		const char *fallback, *start = src - offset;
-
-		fallback = src;
-		
-		// Not a space, we want to roll back until the next space.
-		while (src > start)
-		{
-		    src--;
-		    offset--;
-		    if (ISSPACE(*src))
-			break;
-		}
-		if (src == start)
-		{
-		    // Oops, no breakpoint! Hyphenate arbitrarily.
-		    // Restore ourselves to our fallback position.
-		    offset += (int)(fallback - src);
-		    src = fallback;
-		}
-		rollback = (int)(fallback - src);
-	    }
-
-	    // Write in a null and new line.
-	    result.truncate(result.strlen() - rollback);
 	    result.append('\n');
 	    offset = 0;
-
-	    // Go forward in text removing all spaces.
-	    while (*src && ISSPACE(*src) && *src != '\n')
+	    src++;
+	    continue;
+	}
+	if (*src == ' ' || *src == '\t')
+	{
+	    if (offset < width)
 	    {
-		src++;
+		result.append(' ');
+		offset++;
 	    }
+	    src++;
+	    continue;
+	}
+
+	const char *scan = src;
+	int wordwidth = 0;
+	while (*scan && *scan != ' ' && *scan != '\t' &&
+	       *scan != '\r' && *scan != '\n')
+	{
+	    scan = buf_utf8advance(scan);
+	    wordwidth++;
+	}
+
+	if (offset > 0 && offset + wordwidth > width)
+	{
+	    result.append('\n');
+	    offset = 0;
+	}
+
+	while (src < scan)
+	{
+	    const char *next = buf_utf8advance(src);
+	    if (offset >= width)
+	    {
+		result.append('\n');
+		offset = 0;
+	    }
+	    buf_appendutf8(result, src, next);
+	    src = next;
+	    offset++;
 	}
     }
     return result;

@@ -19,6 +19,7 @@ OFILES = ../action.o \
 	 ../indextree.o \
 	 ../item.o \
 	 ../level.o \
+	 ../language.o \
 	 ../main.o \
 	 ../map.o \
 	 ../mob.o \

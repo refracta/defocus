@@ -20,6 +20,7 @@
 #include "text.h"
 #include "item.h"
 #include "config.h"
+#include "language.h"
 
 bool
 MOB::aiAvoidDirection(int dx, int dy) const
@@ -336,9 +337,9 @@ MOB::aiTrySpeaking()
 	    lastspeak = map()->getTime();
 	    lastspeakms = TCOD_sys_elapsed_milli();
 	    if (emote)
-		doEmote(speech);
+		doEmote(language_text(speech));
 	    else
-		doShout(speech);
+		doShout(language_text(speech));
 	}
     }
 
@@ -2162,4 +2163,3 @@ MOB::aiFlankTo(POS goal)
 
     return false;
 }
-

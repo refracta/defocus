@@ -36,6 +36,7 @@
 #include "builder.h"
 #include "engine.h"
 #include "vec2.h"
+#include "language.h"
 
 #include <fstream>
 using namespace std;
@@ -75,6 +76,34 @@ extern const char *glbWorldName;
 
 extern void doChamberScan(MAP *map);
 extern void doLookAround(MAP *map, bool onlynew);
+
+static BUF
+map_describeoffset_korean(int dx, int dy)
+{
+    BUF result;
+
+    if (!dx && !dy)
+    {
+	result.strcpy(language_text("your location"));
+    }
+    else if (ABS(dx) < 2 && ABS(dy) < 2)
+    {
+	result.strcpy(language_text(rand_dirtoname(dx, dy, false)));
+    }
+    else
+    {
+	if (dy)
+	    result.sprintf("%s %d칸",
+		    language_text(dy > 0 ? "south" : "north"), ABS(dy));
+	if (dx && dy)
+	    result.strcat(", ");
+	if (dx)
+	    result.appendSprintf("%s %d칸",
+		    language_text(dx > 0 ? "east" : "west"), ABS(dx));
+    }
+
+    return result;
+}
 
 class FRAGMENT
 {
@@ -312,11 +341,33 @@ POS::burnSquare() const
             bool            isplural = false;
             BUF             list;
 
-            isplural = false;
-            list = ITEM::buildList(items, &isplural);
-            list.strcat(" ");
-            list.strcat(gram_conjugate(verb, isplural ? VERB_THEY : VERB_IT));
-            list.strcat(".");
+            if (language_is_korean())
+            {
+		for (int i = 0; i < items.entries(); i++)
+		{
+		    if (i)
+			list.strcat(", ");
+		    list.strcat(items(i)->getArticleName());
+		}
+		list.strcat("이(가) ");
+		if (!strcmp(verb, "burn"))
+		    list.strcat("불에 탄다");
+		else if (!strcmp(verb, "boil"))
+		    list.strcat("끓는다");
+		else if (!strcmp(verb, "cook"))
+		    list.strcat("익는다");
+		else
+		    list.strcat(language_text(verb));
+		list.strcat(".");
+            }
+            else
+            {
+		isplural = false;
+		list = ITEM::buildList(items, &isplural);
+		list.strcat(" ");
+		list.strcat(gram_conjugate(verb, isplural ? VERB_THEY : VERB_IT));
+		list.strcat(".");
+            }
             msg_report(gram_capitalize(list));
         }
     };
@@ -1397,10 +1448,20 @@ POS::reportFireball(int radius, const char *fireball) const
     if (!hasdelta)
 	return;
     BUF		report;
-    report.sprintf("A %s%s at %s.",
-            radius > 2 ? "large " : "",
-	    fireball,
-	    rand_describeoffset(dx, dy).buffer());
+    if (language_is_korean())
+    {
+	BUF offset = map_describeoffset_korean(dx, dy);
+	report.sprintf("%s에서 %s%s.",
+		offset.buffer(), radius > 2 ? "거대한 " : "",
+		language_text(fireball));
+    }
+    else
+    {
+	report.sprintf("A %s%s at %s.",
+		radius > 2 ? "large " : "",
+		fireball,
+		rand_describeoffset(dx, dy).buffer());
+    }
 
     msg_report(report);
 }
@@ -1424,10 +1485,19 @@ POS::reportCone(int dx, int dy, int radius, const char *fireball) const
 	return;
 
     BUF		report;
-    report.sprintf("A %s%s to the %s.",
-            radius > 2 ? "large " : "",
-	    fireball,
-	    rand_dirtoname(dx, dy));
+    if (language_is_korean())
+    {
+	report.sprintf("%s 방향으로 %s%s.",
+		language_text(rand_dirtoname(dx, dy, false)),
+		radius > 2 ? "거대한 " : "", language_text(fireball));
+    }
+    else
+    {
+	report.sprintf("A %s%s to the %s.",
+		radius > 2 ? "large " : "",
+		fireball,
+		rand_dirtoname(dx, dy));
+    }
 
     msg_report(report);
 }
@@ -1448,9 +1518,18 @@ POS::reportRay(int dx, int dy, const char *fireball) const
 	return;
 
     BUF		report;
-    report.sprintf("A %s shoots to the %s.",
-	    fireball,
-	    rand_dirtoname(dx, dy));
+    if (language_is_korean())
+    {
+	report.sprintf("%s이(가) %s 방향으로 뻗어 나간다.",
+		language_text(fireball),
+		language_text(rand_dirtoname(dx, dy, false)));
+    }
+    else
+    {
+	report.sprintf("A %s shoots to the %s.",
+		fireball,
+		rand_dirtoname(dx, dy));
+    }
 
     msg_report(report);
 }
@@ -1510,21 +1589,33 @@ POS::describeSquare(bool isblind) const
 	if (itemlist.entries())
 	{
 	    BUF		msg;
-	    msg.strcpy("You see ");
-	    for (int i = 0; i < itemlist.entries(); i++)
+	    if (language_is_korean())
 	    {
-		if (i)
+		for (int i = 0; i < itemlist.entries(); i++)
 		{
-		    if (i == itemlist.entries()-1)
-			msg.strcat(" and ");
-		    else
-msg.strcat(", ");
+		    if (i)
+			msg.strcat(", ");
+		    msg.strcat(itemlist(i)->getArticleName());
 		}
-
-		msg.strcat(itemlist(i)->getArticleName());
+		msg.strcat("이(가) 보인다.");
 	    }
+	    else
+	    {
+		msg.strcpy("You see ");
+		for (int i = 0; i < itemlist.entries(); i++)
+		{
+		    if (i)
+		    {
+			if (i == itemlist.entries()-1)
+			    msg.strcat(" and ");
+			else
+			    msg.strcat(", ");
+		    }
 
-	    msg.strcat(".");
+		    msg.strcat(itemlist(i)->getArticleName());
+		}
+		msg.strcat(".");
+	    }
 	    msg_report(msg);
 	}
     }
@@ -1536,7 +1627,11 @@ POS::describeChamber(const char *prompt) const
     BUF		msg;
 
     CHAMBER_NAMES	cham = chamber();
-    msg.sprintf("%s %s.  ", prompt, glb_chamberdefs[cham].descr);
+    if (language_is_korean())
+	msg.sprintf("당신은 %s에 있다.  ",
+		language_text(glb_chamberdefs[cham].descr));
+    else
+	msg.sprintf("%s %s.  ", prompt, glb_chamberdefs[cham].descr);
     msg_report(msg);
 }
 
@@ -4370,7 +4465,16 @@ MAP::moveAvatarToDepth(int newdepth)
     {
 	BUF		report;
 	int		story = newdepth;
-	if (story != GAMEDEF::rules().bosslevel)
+	if (language_is_korean())
+	{
+	    if (story != GAMEDEF::rules().bosslevel)
+		report.sprintf("%s의 %d층에 들어섰다.",
+			language_text("Labyrinth"), story);
+	    else
+		report.sprintf("%s의 마지막 층에 들어섰다. %s이(가) 이곳에 있다!",
+			language_text("Labyrinth"), language_text("Altar"));
+	}
+	else if (story != GAMEDEF::rules().bosslevel)
 	{
 	    report.sprintf("You enter floor %d of The %s.",
 		    story, "Labyrinth");

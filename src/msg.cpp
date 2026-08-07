@@ -40,6 +40,7 @@ extern ISpVoice *glbVoice;
 #include "thread.h"
 
 #include "config.h"
+#include "language.h"
 
 PANEL *glbPanel = 0;
 LOCK	glbMsgLock;
@@ -206,16 +207,16 @@ msg_report(const char *msg)
     if (glbMsgDisable)
 	return;
 
-    AUTOLOCK	a(glbMsgLock);
-    BUF		buf;
-    buf.reference(msg);
-
     if (!msg || !*msg)
     {
 	// Not an actual message, so don't append and don't
 	// trigger a new turn
 	return;
     }
+
+    AUTOLOCK	a(glbMsgLock);
+    BUF		buf;
+    buf = language_resolve_particles(language_text(msg));
 
     // Don't want to have to worry about appending all the time!
     if (gram_isendsentence(buf.lastchar()))
@@ -352,6 +353,13 @@ msg_buildVerb(const char *verb, const MOB *m_subject, const ITEM *i_subject, con
 
     person = msg_getPerson(m_subject, i_subject, s_subject);
 
+    if (language_is_korean())
+    {
+	BUF translated;
+	translated.strcpy(language_text(verb));
+	return translated;
+    }
+
     return gram_conjugate(verb, person, pasttense);
 }
 
@@ -363,7 +371,7 @@ msg_buildReflexive(const MOB *m, const ITEM *i, const char *s)
 
     p = msg_getPerson(m, i, s);
 
-    buf.reference(gram_getreflexive(p));
+    buf.reference(language_text(gram_getreflexive(p)));
     return buf;
 }
 
@@ -375,7 +383,7 @@ msg_buildPossessive(const MOB *m, const ITEM *i, const char *s)
 
     p = msg_getPerson(m, i, s);
 
-    buf.reference(gram_getpossessive(p));
+    buf.reference(language_text(gram_getpossessive(p)));
     return buf;
 }
 
@@ -391,7 +399,7 @@ msg_buildPronoun(const MOB *m, const ITEM *i, const char *s, bool forcesingle)
 	p = gram_singlepronoun(p);
     }
 
-    buf.reference(gram_getpronoun(p));
+    buf.reference(language_text(gram_getpronoun(p)));
     return buf;
 }
 
@@ -417,7 +425,7 @@ msg_buildFullName(const MOB *m, const ITEM *i, const char *s, bool usearticle, b
 	    rawname = i->getName();
     }
     else if (s)
-	rawname.reference(s);
+	rawname.reference(language_text(s));
     
     const char		*art;
 
@@ -442,6 +450,8 @@ msg_format(const char *msg, const MOB *m_subject, const ITEM *i_subject, const c
     BUF			 newtext;
     bool		forcesingle = false;
     bool		avoidyou = false;
+
+    msg = language_text(msg);
 
     while (*msg)
     {
@@ -474,7 +484,7 @@ msg_format(const char *msg, const MOB *m_subject, const ITEM *i_subject, const c
 		    }
 		    else
 		    {
-			newtext.reference(GAMEDEF::elementdef(i_object->element())->name);
+			newtext.reference(language_text(GAMEDEF::elementdef(i_object->element())->name));
 		    }
 		    break;
 		    

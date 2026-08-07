@@ -16,6 +16,7 @@
 
 #include "mygba.h"
 #include "grammar.h"
+#include "language.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -191,6 +192,9 @@ gram_makeplural(BUF phrase)
     if (!phrase.isstring())
 	return phrase;
 
+    if (language_is_korean())
+	return phrase;
+
     if (gram_isnameplural(phrase))
 	return phrase;
 
@@ -330,6 +334,9 @@ gram_isnameplural(const char *name)
     if (!name)
 	return false;
 
+    if (language_is_korean())
+	return false;
+
     char		*noun, *tmp, *prefix, *suffix;
     bool		 isplural = false;
 
@@ -419,6 +426,9 @@ const char *
 gram_getarticle(const char *noun)
 {
     if (!noun)
+	return "";
+
+    if (language_is_korean())
 	return "";
 
     if (gram_isnameplural(noun))
@@ -589,6 +599,14 @@ gram_createcount(BUF basename, int count, bool article)
     if (!basename.isstring())
 	return basename;
 
+    if (language_is_korean())
+    {
+	if (count == 1)
+	    return basename;
+	result.sprintf("%s %d개", basename.buffer(), count);
+	return result;
+    }
+
     if (count != 1)
 	plural = gram_makeplural(basename);
 
@@ -746,6 +764,12 @@ gram_conjugate(const char *verb, VERB_PERSON person, bool past)
     if (!verb)
     {
 	buf.reference("");
+	return buf;
+    }
+
+    if (language_is_korean())
+    {
+	buf.strcpy(language_text(verb));
 	return buf;
     }
 
@@ -975,6 +999,9 @@ gram_capitalize(BUF buf)
     BUF			result;
     const char		*str = buf.buffer();
 
+    if (language_is_korean())
+	return buf;
+
     result = buf;
 
     if (!str)
@@ -1039,6 +1066,12 @@ gram_makepossessive(BUF str)
     if (!str.isstring())
     {
 	result.reference("");
+	return result;
+    }
+
+    if (language_is_korean())
+    {
+	result.sprintf("%s의", str.buffer());
 	return result;
     }
     
