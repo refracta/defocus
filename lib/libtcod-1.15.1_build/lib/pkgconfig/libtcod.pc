@@ -1,0 +1,11 @@
+prefix=/home/sophie/dev_gba/misc/7drl/1812/lib/libtcod-1.15.1_build
+exec_prefix=${prefix}
+libdir=${exec_prefix}/lib
+includedir=${prefix}/include
+
+Name: libtcod
+Description: A roguelike development library.
+Version: 1.15.1
+Requires.private: sdl2 >= 2.0.5, x11, zlib
+Cflags: -I${includedir}
+Libs: -L${libdir} -ltcod
