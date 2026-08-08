@@ -337,6 +337,15 @@
       window.__defocusSetLanguage = applyPageLanguage;
       applyPageLanguage(preferredLanguage());
 
+      // Browsers commonly reserve F1 for their own help page.  Cancel only
+      // that default action; do not stop propagation, so SDL still receives
+      // the key event and opens Defocus's in-game help.
+      window.addEventListener("keydown", function (event) {
+        if (event.key === "F1" || event.code === "F1" || event.keyCode === 112) {
+          event.preventDefault();
+        }
+      }, true);
+
       window.__defocusMarkGameReady = function () {
         if (window.__defocusGameReady) return;
         window.__defocusGameReady = true;
@@ -430,12 +439,23 @@
       };
 
       window.addEventListener("error", function (event) {
+        // Emscripten uses the exact string "unwind" to return to its JS
+        // event loop.  Some browsers surface that control-flow sentinel as a
+        // global error even though the runtime is still healthy.
+        if (event.error === "unwind") {
+          event.preventDefault();
+          return;
+        }
         if (!window.__defocusGameReady) {
           loading.classList.remove("done");
           setStatus("runtimeFailed", event.message || copy[currentLanguage].unknown);
         }
       });
       window.addEventListener("unhandledrejection", function (event) {
+        if (event.reason === "unwind") {
+          event.preventDefault();
+          return;
+        }
         console.error("Unhandled Defocus promise rejection", event.reason);
         if (!window.__defocusGameReady) {
           loading.classList.remove("done");
