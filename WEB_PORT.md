@@ -6,6 +6,11 @@ build uses Emscripten pthreads, a preallocated eight-worker browser pool, a
 shared WebAssembly memory, and `PROXY_TO_PTHREAD`; it does not include a
 single-thread fallback.
 
+Defocus temporarily clones many maps while branching between possible worlds.
+The shared WebAssembly heap starts at 256 MiB and can grow dynamically up to
+the wasm32-compatible 2 GiB limit, so a large defocus operation is not limited
+by the initial heap size.
+
 ## Build and run locally
 
 Install and activate Emscripten 6.0.6, then run:
